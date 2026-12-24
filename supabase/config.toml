@@ -4,7 +4,8 @@ project_id = "fluent"
 enabled = true
 
 [db.seed]
-enabled = false
+enabled = true
+sql_paths = ["./seed.sql"]
 
 [auth]
 site_url = "http://localhost:3000"
