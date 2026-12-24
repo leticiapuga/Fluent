@@ -9,4 +9,24 @@
 
 ## Registro
 
-Etapa 02 implementa identidade com Supabase Auth. Antes de cada operação protegida valide session() e aplique RLS com conta ativa. Perfis vêm de public.profiles, nunca de metadados editáveis. Chave secreta só no servidor para convites. Use npm run test:local com Supabase e Mailpit locais. Pendentes identidade visual definitiva e ambiente externo.
+Etapa 02 implementa identidade com Supabase Auth. Antes de cada operação protegida valide session() e aplique RLS com conta ativa. Perfis vêm de public.profiles, nunca de metadados editáveis. Chave secreta só no servidor para convites. Use npm run test:local com Supabase e Mailpit locais.
+
+Etapa 03 adota verde-petróleo, marfim, coral, lima, Manrope e Inter. Catálogo público em src/modules/catalog com RLS e seed local. Exibir somente produtos publicados. Sem pagamentos nesta etapa. Ambiente externo pendente.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

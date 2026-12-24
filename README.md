@@ -1,8 +1,12 @@
 # Fluent
 
-Fluent é um projeto de portfólio para uma escola fictícia de inglês e espanhol. A plataforma está em desenvolvimento. As etapas 01 e 02 cobrem a fundação técnica e o controle de acesso. A loja e os conteúdos educacionais ainda estão planejados.
+Fluent é um projeto de portfólio para uma escola fictícia de inglês e espanhol. As três primeiras etapas cobrem a fundação técnica, o controle de acesso e a vitrine pública. Os produtos são demonstrativos e não há processamento de pagamentos.
 
 ## Funcionalidades disponíveis
+
+- Página institucional com destaques, navegação responsiva e acesso por idioma.
+- Catálogo com pesquisa sem distinção de acentos, filtros combináveis, ordenação por relevância ou preço e 12 itens por página.
+- Detalhes com descrição, nível, formato, preço e duração do acesso. Rascunhos são protegidos por RLS.
 
 - Cadastro de alunos, confirmação de e-mail configurável, login, logout e recuperação de senha.
 - Renovação de sessão, edição do nome e redirecionamento para a área de aluno, professor, atendente ou administrador.
@@ -24,7 +28,20 @@ npm ci
 npm run dev
 ```
 
-Abra http://localhost:3000 e confira o título Fluent. A página provisória funciona sem serviços externos.
+Abra http://localhost:3000. O catálogo e a autenticação precisam do Supabase configurado.
+
+## Catálogo local
+
+A primeira inicialização do Supabase aplica as migrações e o [seed](supabase/seed.sql). Para atualizar uma instalação da Etapa 02, execute os comandos abaixo na raiz com Docker ativo. O segundo comando é para PowerShell e lê o SQL em UTF-8 sem alterar os bytes.
+
+```powershell
+npx.cmd supabase migration up --local
+node -e "require('child_process').execFileSync('docker',['exec','-i','supabase_db_fluent','psql','-U','postgres','-v','ON_ERROR_STOP=1'],{input:require('fs').readFileSync('supabase/seed.sql'),stdio:['pipe','inherit','inherit']})"
+```
+
+O seed cria 24 produtos, dos quais 22 estão publicados. Reexecutá-lo preserva edições de slugs existentes. Para testar, abra [/catalogo](http://localhost:3000/catalogo) e pesquise `ingles`. A relevância prioriza título exato, início do título, ocorrência no título e descrição, nessa ordem. Sem termo, prioriza destaques. Os desempates usam data de criação decrescente e slug. A coluna `cover` identifica uma das 12 ilustrações em `public/destinos.webp`, numeradas de 0 a 11 por linha.
+
+As fontes Manrope e Inter são servidas localmente. A suíte `npm run test:local` verifica as jornadas no Chromium e inclui testes automatizados com axe. Esses testes usam os dados de demonstração originais.
 
 ## Supabase
 
