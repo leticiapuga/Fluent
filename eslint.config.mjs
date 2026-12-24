@@ -6,5 +6,10 @@ export default defineConfig([
   ...next,
   ...ts,
   prettier,
-  globalIgnores(["coverage/**", "test-results/**", "playwright-report/**"]),
+  globalIgnores([
+    "coverage/**",
+    "test-results/**",
+    "playwright-report/**",
+    ".github/modernize/.runtime/**",
+  ]),
 ]);
