@@ -5,6 +5,11 @@ import { Card } from "@/components/ui/card";
 import { logout } from "./actions";
 export type Query = Promise<Record<string, string | string[] | undefined>>;
 const messages: Record<string, string> = {
+  arquivo:
+    "Envio não concluído. Confira o formato, o tamanho e a disponibilidade do armazenamento.",
+  pdf: "Envie o PDF do e-book antes de publicar.",
+  motivo: "Informe o motivo da rejeição.",
+  enviado: "Conteúdo enviado para aprovação.",
   config: "Configure a URL e a chave pública do Supabase para acessar sua conta.",
   segredo: "Configure a chave secreta do Supabase no servidor para enviar convites.",
   dados:
