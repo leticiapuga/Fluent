@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { role } from "@/modules/identity/domain";
 import { session } from "@/modules/identity/session";
 import { Panel, type Query } from "@/modules/identity/ui";
@@ -17,6 +18,13 @@ export default async function Page({
   return (
     <Panel signed title={"Área do " + person.role} code={aviso}>
       <p className="break-words">Olá, {person.full_name}!</p>
+      {["administrador", "professor"].includes(person.role) && (
+        <Link href="/area/gestao" className="btn">
+          {person.role === "administrador"
+            ? "Gerenciar produtos e revisões"
+            : "Meus cursos"}
+        </Link>
+      )}
       {person.role === "administrador" && <Accounts page={Number(pagina)} />}
     </Panel>
   );
