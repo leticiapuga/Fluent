@@ -18,6 +18,16 @@ export default async function Page({
   return (
     <Panel signed title={"Área do " + person.role} code={aviso}>
       <p className="break-words">Olá, {person.full_name}!</p>
+      {person.role === "aluno" && (
+        <div className="flex flex-wrap gap-4">
+          <Link className="btn" href="/area/pedidos">
+            Meus pedidos
+          </Link>
+          <Link className="outline-btn" href="/carrinho">
+            Carrinho
+          </Link>
+        </div>
+      )}
       {["administrador", "professor"].includes(person.role) && (
         <Link href="/area/gestao" className="btn">
           {person.role === "administrador"

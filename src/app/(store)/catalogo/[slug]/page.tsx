@@ -11,6 +11,7 @@ import {
 } from "@/modules/catalog/domain";
 import { findProduct } from "@/modules/catalog/repository";
 import { Cover } from "@/modules/catalog/cards";
+import { changeCart } from "@/modules/commerce/actions";
 export default async function Detail({
   params,
   searchParams,
@@ -36,6 +37,9 @@ export default async function Detail({
           <p className="my-5 text-lg text-muted">{item.summary}</p>
           <strong className="text-3xl text-primary">{price(item)}</strong>
           <p className="mt-2">Acesso por {item.access_days} dias</p>
+          <form className="mt-6" action={changeCart.bind(null, item.id, "add")}>
+            <button className="btn">Adicionar ao carrinho</button>
+          </form>
         </div>
       </div>
       <div className="section grid gap-9 border-t border-border pt-10 md:grid-cols-2">

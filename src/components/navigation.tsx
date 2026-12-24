@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useRef } from "react";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { Menu, X, ChevronDown, ShoppingCart } from "lucide-react";
 import { logout } from "@/modules/identity/actions";
 import { Brand } from "./ui/brand";
 const links = [
@@ -53,6 +53,13 @@ export function Navigation({ name }: { name?: string }) {
       <nav aria-label="Principal" className="hidden items-center gap-7 lg:flex">
         {nav}
       </nav>
+      <Link
+        href="/carrinho"
+        className="ml-auto grid size-11 place-items-center text-primary lg:ml-0"
+        aria-label="Carrinho"
+      >
+        <ShoppingCart aria-hidden />
+      </Link>
       <div className="hidden items-center gap-6 lg:flex">
         {name ? (
           <>

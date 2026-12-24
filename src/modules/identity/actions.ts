@@ -5,6 +5,7 @@ import { createClient as adminClient } from "@supabase/supabase-js";
 import { getSupabaseEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { session } from "./session";
+import { importCart } from "@/modules/commerce/cart";
 import {
   email,
   fullName,
@@ -45,7 +46,7 @@ export async function register(form: FormData) {
   });
   if (error && !["user_already_exists", "email_exists"].includes(error.code ?? ""))
     message("/cadastro", "falha");
-  if (data.session) redirect("/area");
+  if (data.session) redirect((await importCart(db)) ? "/carrinho" : "/area");
   message("/entrar", "cadastro");
 }
 
@@ -60,13 +61,14 @@ export async function signIn(form: FormData) {
   if (error || !data.user) message("/entrar", "login");
   const { data: account } = await db
     .from("profiles")
-    .select("active")
+    .select("active,role")
     .eq("id", data.user.id)
     .maybeSingle();
   if (!account?.active) {
     await db.auth.signOut({ scope: "local" });
     message("/entrar", "bloqueado");
   }
+  if (account.role === "aluno" && (await importCart(db))) redirect("/carrinho");
   redirect("/area");
 }
 export async function logout() {
@@ -97,6 +99,7 @@ export async function confirm(form: FormData) {
     token_hash: input.data.token,
   });
   if (error) message("/entrar", "link");
+  if (input.data.tipo === "signup" && (await importCart(db))) redirect("/carrinho");
   redirect(input.data.tipo === "signup" ? "/area" : "/nova-senha");
 }
 export async function newPassword(form: FormData) {

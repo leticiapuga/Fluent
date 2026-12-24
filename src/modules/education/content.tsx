@@ -1,4 +1,4 @@
-import { states, type Version } from "./domain";
+import { states, type Version, type Outline } from "./domain";
 import { review } from "./editorial-actions";
 import { Editor } from "./editor";
 function date(value: string) {
@@ -20,7 +20,14 @@ function Preview({ id, data }: { id: string; data: Version }) {
       {data.reason && (
         <p className="rounded-xl bg-orange-50 p-4">Justificativa: {data.reason}</p>
       )}
-      {data.modules.map((m, i) => (
+      <Lessons id={id} modules={data.modules} />
+    </div>
+  );
+}
+export function Lessons({ id, modules }: { id: string; modules: Outline }) {
+  return (
+    <div className="grid gap-5 break-words">
+      {modules.map((m, i) => (
         <section key={m.id}>
           <h3 className="text-xl">
             {i + 1}. {m.title}
