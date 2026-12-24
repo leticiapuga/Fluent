@@ -1,0 +1,30 @@
+import { z } from "zod";
+import { access } from "@/modules/education/access";
+import { download } from "@/modules/education/storage";
+import { notFound } from "next/navigation";
+export async function GET(
+  _: Request,
+  { params }: { params: Promise<{ id: string; file: string }> },
+) {
+  const { id, file } = await params;
+  const { db, item } = await access(id);
+  if (!z.uuid().safeParse(file).success) notFound();
+  if (item.kind === "ebook") {
+    const { data } = await db
+      .from("ebook_files")
+      .select("file_id")
+      .eq("product_id", id)
+      .eq("file_id", file)
+      .maybeSingle();
+    if (!data) notFound();
+    return download(id, "book", file);
+  }
+  const { data } = await db
+    .from("course_versions")
+    .select("version")
+    .eq("course_id", id)
+    .contains("modules", JSON.stringify([{ lessons: [{ files: [file] }] }]))
+    .limit(1);
+  if (!data?.length) notFound();
+  return download(id, "lesson", file);
+}

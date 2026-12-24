@@ -16,6 +16,8 @@ export const sorts = {
 };
 export const pageSize = 12;
 export const product = z.object({
+  id: z.uuid(),
+  cover_file: z.uuid().nullable(),
   slug: z.string(),
   title: z.string(),
   summary: z.string(),

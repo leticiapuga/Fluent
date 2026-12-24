@@ -27,7 +27,7 @@ export default async function Detail({
         <ArrowLeft size={18} aria-hidden /> Voltar ao catálogo
       </Link>
       <div className="mt-8 grid items-center gap-8 md:grid-cols-2 lg:gap-14">
-        <Cover index={item.cover} />
+        <Cover item={item} />
         <div>
           <p className="mb-4 font-semibold text-primary">
             {kinds[item.kind]} · {languages[item.language]} · {item.level}
