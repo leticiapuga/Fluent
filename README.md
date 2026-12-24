@@ -1,6 +1,6 @@
 # Fluent
 
-Fluent é um projeto de portfólio para uma escola fictícia de inglês e espanhol. As três primeiras etapas cobrem a fundação técnica, o controle de acesso e a vitrine pública. Os produtos são demonstrativos e não há processamento de pagamentos.
+Fluent é um projeto de portfólio para uma escola fictícia de inglês e espanhol. As quatro primeiras etapas cobrem a fundação técnica, o controle de acesso, a vitrine pública e a gestão de produtos e conteúdo educacional. Os produtos são demonstrativos e não há processamento de pagamentos.
 
 ## Funcionalidades disponíveis
 
@@ -49,11 +49,11 @@ Com Docker Desktop ativo, execute `npx supabase start` na raiz. A primeira inici
 
 Copie [.env.example](.env.example) para `.env.local` apenas se o arquivo local ainda não existir. Preencha as variáveis com os valores da instância local e reinicie o Next.
 
-| Variável                               | Uso                                                               |
-| -------------------------------------- | ----------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | URL da API local                                                  |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Chave pública do projeto                                          |
-| `SUPABASE_SECRET_KEY`                  | Chave secreta exclusiva do servidor para convites e testes locais |
+| Variável                               | Uso                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | URL da API local                                                    |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Chave pública do projeto                                            |
+| `SUPABASE_SECRET_KEY`                  | Chave exclusiva do servidor para convites, arquivos e testes locais |
 
 Mantenha os valores reais fora do Git. O arquivo de exemplo deve continuar com os três valores vazios.
 
@@ -70,6 +70,23 @@ Para publicação, use um projeto Supabase novo, aplique as migrações e config
 Consulte [migrações](supabase/migrations/README.md) e [módulos](src/modules/README.md). Clientes separados em src/lib/supabase. Use o cliente de servidor por requisição. O proxy renova cookies. Valide a sessão e a conta no servidor a cada operação.
 
 Para erros inesperados, use logError com nome de operação fixo, sem dados da requisição. Exiba mensagens genéricas ao usuário.
+
+## Administração e área do professor
+
+O Storage do Supabase precisa estar ativo. Se você iniciou o ambiente anterior sem Storage, execute `npx supabase stop` e depois `npx supabase start` na raiz, preservando os volumes. Aplique as migrações pendentes com `npx supabase migration up --local`. Elas criam o bucket privado `fluent-files` e as permissões. Nunca use reset para atualizar uma base com dados pessoais.
+
+1. Crie e confirme uma segunda conta local para administração. Para conferir os UUIDs, execute `docker exec supabase_db_fluent psql -U postgres -c "select id,email,email_confirmed_at from auth.users;"`. Guarde o resultado em privado. Siga o procedimento do primeiro administrador descrito acima, sem alterar a conta de aluno.
+2. Em /area/administrador, convide um professor. Abra o convite do Mailpit em outro perfil de navegador. Defina a senha.
+3. Em [/area/gestao](http://localhost:3000/area/gestao), crie um curso, escolha o professor e vincule-o. O formato do produto é fixo. Preço e prazo permanecem editáveis. Publicar e despublicar alteram a vitrine. A aplicação não oferece exclusão definitiva.
+4. Como professor, entre em Meus cursos. Adicione módulos e aulas e use as setas para ordenar. Cada aula enviada precisa de texto, vídeo HTTPS do YouTube ou Vimeo, ou material. O vídeo incorporado depende das permissões do provedor e pode ser compartilhado fora da plataforma.
+5. Salve o rascunho e envie para aprovação. O envio fica bloqueado para edição até uma decisão. No painel administrativo, entre em Aguardando aprovação. Teste rejeitar com justificativa, corrigir e reenviar. Depois aprove. A versão vigente é a aprovada com maior número. Cada nova rodada preserva as decisões anteriores e a publicação comercial.
+6. Para e-books novos, salve os dados e envie o PDF antes de publicar. Os e-books de demonstração do seed são fichas de catálogo sem arquivos. Ao despublicá-los, será necessário anexar o PDF para republicar.
+
+### Arquivos
+
+As capas aceitam JPEG, PNG ou WebP até 2 MB e 16 milhões de pixels. O servidor as converte para WebP. E-books e materiais aceitam PDF de até 3 MB. Envie um PDF por aula de cada vez, até dez por aula. Para envios grandes, salve em etapas de até 3,8 MB. A validação de formato não substitui uma análise antimalware.
+
+As rotas de arquivos verificam a conta e o vínculo antes de entregar conteúdo restrito. Apenas administradores acessam PDFs dos e-books nesta etapa. Materiais de curso ficam disponíveis para administradores e professores vinculados. As versões usam identificadores estáveis de módulos e aulas. Arquivos substituídos permanecem privados no armazenamento. Ainda não há limpeza automática de objetos sem referência.
 
 ## Verificação
 

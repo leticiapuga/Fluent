@@ -13,6 +13,8 @@ Etapa 02 implementa identidade com Supabase Auth. Antes de cada operação prote
 
 Etapa 03 adota verde-petróleo, marfim, coral, lima, Manrope e Inter. Catálogo público em src/modules/catalog com RLS e seed local. Exibir somente produtos publicados. Sem pagamentos nesta etapa. Ambiente externo pendente.
 
+Etapa 04 usa src/modules/education e Storage privado. Preservar IDs, versões e histórico. A maior versão aprovada é a vigente. Publicação comercial independente. Verificar vínculo em cada operação. Pendentes acesso de compradores e limpeza de arquivos sem referência.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
