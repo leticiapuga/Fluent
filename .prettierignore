@@ -6,3 +6,4 @@ playwright-report
 test-results
 supabase/.temp
 .vercel
+.github/modernize/.runtime

@@ -7,8 +7,31 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 next-env.d.ts
+# Configuração local e credenciais
 .env*
-!.env.example
+!/.env.example
+*.env
+.envrc
+.npmrc
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.credentials.json
+service-account*.json
+playwright/.auth/
+
+# Exportações locais e artefatos de ferramentas
+*.dump
+*.backup
+supabase/backups/
+supabase/.env*
+.idea/
+.github/modernize/.runtime/
+.vscode/
+Thumbs.db
 *.log
 supabase/.temp/
 supabase/.branches/
