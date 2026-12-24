@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Brand } from "@/components/ui/brand";
+import { HeroArt } from "@/components/ui/hero-art";
 import { Card } from "@/components/ui/card";
 import { logout } from "./actions";
 export type Query = Promise<Record<string, string | string[] | undefined>>;
@@ -97,13 +99,12 @@ export function Panel({
   signed?: boolean;
 }) {
   return (
-    <main
-      className={"identity mx-auto px-5 py-12 " + (signed ? "max-w-3xl" : "max-w-lg")}
-    >
+    <main className={"identity wrap py-8 " + (signed ? "max-w-3xl" : "max-w-6xl")}>
       <nav className="mb-6 flex flex-wrap items-center gap-4">
-        <Link className="mr-auto text-2xl font-bold" href="/">
-          Fluent
-        </Link>
+        <div className="mr-auto">
+          <Brand />
+        </div>
+        <Link href="/catalogo">Catálogo</Link>
         {signed && (
           <>
             <Link href="/area">Minha área</Link>
@@ -114,11 +115,29 @@ export function Panel({
           </>
         )}
       </nav>
-      <Card className="grid gap-5 p-6 sm:p-9">
-        <h1 className="text-2xl font-bold">{title}</h1>
-        <Notice code={code} />
-        {children}
-      </Card>
+      <div
+        className={
+          signed
+            ? ""
+            : "mx-auto grid max-w-lg items-center gap-12 lg:max-w-none lg:grid-cols-2"
+        }
+      >
+        {!signed && (
+          <div className="hidden lg:block">
+            <p className="mb-6 font-display text-5xl font-extrabold tracking-tight">
+              Outro idioma,
+              <br />
+              <span className="text-primary">novas conversas.</span>
+            </p>
+            <HeroArt />
+          </div>
+        )}
+        <Card className="grid min-w-0 grid-cols-1 gap-5 p-5 sm:p-9">
+          <h1 className="text-3xl">{title}</h1>
+          <Notice code={code} />
+          {children}
+        </Card>
+      </div>
     </main>
   );
 }
