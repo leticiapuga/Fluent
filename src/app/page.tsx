@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import Link from "next/link";
 export default function Home() {
   return (
     <main className="grid min-h-dvh place-items-center p-5">
@@ -8,6 +9,10 @@ export default function Home() {
         <p className="mt-5 text-slate-600">
           Estamos preparando nossos cursos de inglês e espanhol.
         </p>
+        <nav className="identity mt-6 flex flex-wrap gap-6">
+          <Link href="/entrar">Entrar</Link>
+          <Link href="/cadastro">Criar conta</Link>
+        </nav>
       </Card>
     </main>
   );

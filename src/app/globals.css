@@ -18,3 +18,28 @@
 body {
   @apply bg-background text-foreground;
 }
+.identity {
+  & form,
+  & label {
+    @apply grid gap-2;
+  }
+  & form {
+    @apply gap-4;
+  }
+  & input,
+  & select {
+    @apply w-full min-w-0 rounded-lg border border-slate-500 bg-white px-3 py-2;
+  }
+  & button {
+    @apply cursor-pointer rounded-lg bg-teal-800 px-4 py-2 font-medium text-white hover:bg-teal-900;
+  }
+  & a {
+    @apply text-teal-800 underline underline-offset-4;
+  }
+  & h2 {
+    @apply text-xl font-semibold;
+  }
+  & :focus-visible {
+    @apply outline-2 outline-offset-2 outline-teal-800;
+  }
+}

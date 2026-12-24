@@ -9,4 +9,4 @@
 
 ## Registro
 
-Etapa 01 usa página provisória independente do Supabase e validação ao criar clientes. Sem esquema de negócio. Pendentes identidade visual, configuração externa e validação de serviços antes do uso.
+Etapa 02 implementa identidade com Supabase Auth. Antes de cada operação protegida valide session() e aplique RLS com conta ativa. Perfis vêm de public.profiles, nunca de metadados editáveis. Chave secreta só no servidor para convites. Use npm run test:local com Supabase e Mailpit locais. Pendentes identidade visual definitiva e ambiente externo.
