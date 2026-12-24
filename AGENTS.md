@@ -13,7 +13,9 @@ Etapa 02 implementa identidade com Supabase Auth. Antes de cada operação prote
 
 Etapa 03 adota verde-petróleo, marfim, coral, lima, Manrope e Inter. Catálogo público em src/modules/catalog com RLS e seed local. Exibir somente produtos publicados. Sem pagamentos nesta etapa. Ambiente externo pendente.
 
-Etapa 04 usa src/modules/education e Storage privado. Preservar IDs, versões e histórico. A maior versão aprovada é a vigente. Publicação comercial independente. Verificar vínculo em cada operação. Pendentes acesso de compradores e limpeza de arquivos sem referência.
+Etapa 04 usa src/modules/education e Storage privado. Preservar IDs, versões e histórico. A maior versão aprovada é a vigente. Publicação comercial independente. Verificar vínculo em cada operação. Pendente limpeza de arquivos sem referência.
+
+Etapa 05 usa src/modules/commerce e src/modules/payments. Recalcular preços em centavos no banco, preservar condições do pedido e liberar acesso apenas pela transação de confirmação do webhook assinado em Sandbox. Validar vigência em cada download. Consulte docs/stripe-sandbox.md.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
