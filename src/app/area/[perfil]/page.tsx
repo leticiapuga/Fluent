@@ -4,6 +4,7 @@ import { role } from "@/modules/identity/domain";
 import { session } from "@/modules/identity/session";
 import { Panel, type Query } from "@/modules/identity/ui";
 import { Accounts } from "@/modules/identity/accounts";
+import { Dashboard } from "@/modules/learning/library";
 export default async function Page({
   params,
   searchParams,
@@ -13,21 +14,12 @@ export default async function Page({
 }) {
   const parsed = role.safeParse((await params).perfil);
   if (!parsed.success) notFound();
-  const { person } = await session(parsed.data);
+  const { person, db } = await session(parsed.data);
   const { aviso, pagina } = await searchParams;
   return (
     <Panel signed title={"Área do " + person.role} code={aviso}>
       <p className="break-words">Olá, {person.full_name}!</p>
-      {person.role === "aluno" && (
-        <div className="flex flex-wrap gap-4">
-          <Link className="btn" href="/area/pedidos">
-            Meus pedidos
-          </Link>
-          <Link className="outline-btn" href="/carrinho">
-            Carrinho
-          </Link>
-        </div>
-      )}
+      {person.role === "aluno" && <Dashboard db={db} />}
       {["administrador", "professor"].includes(person.role) && (
         <Link href="/area/gestao" className="btn">
           {person.role === "administrador"
