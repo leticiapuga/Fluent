@@ -64,6 +64,12 @@ test("aluno abre, administração distribui, atendente resolve e aluno avalia", 
     await expect(page.getByText("Orientação enviada")).toBeVisible();
     await enter(page, admin);
     await page.goto("/area/automacoes");
+    const mechanisms = page.getByText("Mecanismos de execução");
+    await mechanisms.click();
+    const modes = page.locator("select[name=mode]");
+    await expect(modes).toHaveCount(3);
+    await expect(modes.first()).toHaveValue("nativo");
+    await mechanisms.click();
     await page.getByRole("button", { name: "Processar lote disponível" }).click();
     await expect(page.getByText(/Lote processado/)).toBeVisible();
     await page.getByRole("combobox", { name: "Automação" }).selectOption("avaliar");

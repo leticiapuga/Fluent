@@ -53,6 +53,8 @@ Get-Content -Raw -Encoding utf8 tests/integration/support.sql | docker exec -i s
 
 ## Automações nativas
 
+A [integração opcional com n8n](n8n.md) usa a mesma fila e oferece três workflows locais de decisão. Não é necessária para executar o projeto.
+
 A migração de automações ativa o [Supabase Cron](https://supabase.com/docs/guides/cron) e agenda `fluent-automations` por minuto. A [Vercel Hobby](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing) limita cada tarefa a uma execução diária. O [Supabase gratuito](https://supabase.com/pricing) pode pausar por inatividade. Enquanto o banco estiver parado, a fila não avança. Ao retomar, o processador busca os eventos vencidos por ordem de prazo. Confira a execução em Cron no Supabase e acompanhe o consumo de espaço dos históricos.
 
 Cada operação grava seu evento com UUID e chave de deduplicação na mesma transação. O webhook continua responsável por confirmar o pagamento e conceder o acesso. O processamento posterior apenas avisa o aluno. A distribuição tenta atribuir imediatamente e aguarda um atendente elegível quando necessário. Abertura de chamado e ativação de disponibilidade reavaliam a fila. O vencimento ainda sem resolução alerta a administração e o responsável. A resolução solicita avaliação se ela continuar pendente.

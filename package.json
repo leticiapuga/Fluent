@@ -5,6 +5,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "next dev",
+    "workflows": "node --env-file=.env.local --experimental-strip-types scripts/workflows.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",

@@ -5,6 +5,8 @@ import { Card } from "@/components/ui/card";
 import { logout } from "./actions";
 export type Query = Promise<Record<string, string | string[] | undefined>>;
 const messages: Record<string, string> = {
+  conectado: "Os três workflows do n8n responderam com sucesso.",
+  semConexao: "Confira a URL, a autenticação e a publicação dos três workflows no n8n.",
   reagendado: "Evento reagendado. O histórico anterior foi preservado.",
   processado: "Lote processado. As próximas tarefas seguem o agendamento.",
   arquivo:

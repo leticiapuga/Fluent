@@ -23,6 +23,8 @@ Etapa 07 usa src/modules/support. Restringir leitura por RLS e alterações às 
 
 Etapa 08 usa src/modules/automation e a outbox transacional no PostgreSQL. Manter pagamento e concessão de acesso na transação do webhook. Efeitos internos e prévias de e-mail usam chaves únicas. Supabase Cron processa os eventos vencidos por minuto. Execute tests/integration/automation.sql somente no Supabase local.
 
+Etapa 09 mantém o modo nativo por padrão. Apenas distribuir, atraso e avaliar aceitam decisões do n8n, sem credenciais do banco. A confirmação passa pelo Fluent e exige a reserva vigente. Nunca reenviar ou executar fallback em um evento indeterminado sem conciliação. Consulte docs/n8n.md.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

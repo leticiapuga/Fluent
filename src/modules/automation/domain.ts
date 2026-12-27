@@ -8,6 +8,9 @@ export const kinds = {
   email: "E-mail de teste",
 };
 export const states = {
+  externo: "Na fila do n8n",
+  enviado: "Aguardando confirmação",
+  indeterminado: "Indeterminado",
   pendente: "Agendado",
   aguardando: "Aguardando atendente",
   repetir: "Nova tentativa",
@@ -16,11 +19,15 @@ export const states = {
   falhou: "Falha definitiva",
 };
 const providers = {
+  n8n: "n8n",
   nativo: "Nativo",
   email_teste: "E-mail de teste",
   admin: "Administrador",
 };
 const errors = {
+  resposta: "Resposta ausente ou inválida",
+  timeout: "Confirmação não recebida no prazo",
+  autenticacao: "Autenticação recusada",
   contrato: "Dados incompatíveis",
   indisponivel: "Serviço indisponível",
   temporario: "Falha temporária",
@@ -40,7 +47,7 @@ const run = z.object({
     .transform((v) => providers[v]),
   started_at: z.string(),
   ended_at: z.string(),
-  result: state.or(z.literal("reprocessado")),
+  result: state.or(z.enum(["reprocessado", "fallback", "confirmado", "conciliado"])),
   error_code: failure,
 });
 const source = z.union([

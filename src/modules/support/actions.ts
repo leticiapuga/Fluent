@@ -2,6 +2,14 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { viewer, root } from "./server";
+import { after } from "next/server";
+import { config, drain } from "@/modules/automation/n8n";
+function dispatch() {
+  if (config())
+    after(async () => {
+      await drain(undefined, 2);
+    });
+}
 import { edit, opening, settings } from "./domain";
 export async function openTicket(form: FormData) {
   const { db, person } = await viewer();
@@ -9,6 +17,7 @@ export async function openTicket(form: FormData) {
   if (person.role !== "aluno" || !input.success) redirect(root + "?aviso=falha");
   const { data, error } = await db.rpc("open_ticket", input.data);
   if (error || !z.uuid().safeParse(data).success) redirect(root + "?aviso=falha");
+  dispatch();
   redirect(root + "/" + data);
 }
 export async function configure(agent: string, form: FormData) {
@@ -20,6 +29,7 @@ export async function configure(agent: string, form: FormData) {
   });
   if (person.role !== "administrador" || !input.success) redirect(root + "?aviso=falha");
   const { error } = await db.rpc("support_configure", input.data);
+  if (!error) dispatch();
   redirect(root + "?aviso=" + (error ? "falha" : "salvo"));
 }
 export async function update(target: string, form: FormData) {

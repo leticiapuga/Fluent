@@ -2,14 +2,30 @@ import Link from "next/link";
 import { session } from "@/modules/identity/session";
 import { Panel, type Query } from "@/modules/identity/ui";
 import { kind, kinds, state, states, job, pageNumber } from "@/modules/automation/domain";
-import { processJobs } from "@/modules/automation/actions";
+import {
+  processJobs,
+  saveMode,
+  reconcile,
+  testConnection,
+} from "@/modules/automation/actions";
+import { config, eligible, modes } from "@/modules/automation/n8n";
+import { z } from "zod";
 import { dateTime } from "@/modules/commerce/domain";
 const results = {
   ...states,
   reprocessado: "Reprocessamento solicitado",
+  fallback: "Retorno seguro ao nativo",
+  confirmado: "Decisão confirmada",
+  conciliado: "Conciliado pelo administrador",
 };
 export default async function Automations({ searchParams }: { searchParams: Query }) {
   const { db } = await session("administrador");
+  const enabled = !!config();
+  const preferences = z
+    .array(z.object({ kind: eligible, mode: modes }))
+    .parse(
+      (await db.from("automation_modes").select().order("kind").throwOnError()).data,
+    );
   const q = await searchParams;
   const page = pageNumber(q.pagina);
   const type = kind.safeParse(q.tipo).data,
@@ -38,6 +54,41 @@ export default async function Automations({ searchParams }: { searchParams: Quer
           Os e-mails ficam em uma caixa de teste interna. Horário de Brasília.
         </small>
       </div>
+      <details className="rounded-xl border border-border p-4">
+        <summary className="cursor-pointer font-bold">Mecanismos de execução</summary>
+        <p className="my-3 text-sm">
+          {enabled
+            ? "Teste a conexão antes de mudar o mecanismo."
+            : "n8n opcional. Configure N8N_URL e N8N_TOKEN no servidor para habilitar."}{" "}
+          O modo automático usa o nativo somente quando o envio não ocorreu. Alterações
+          valem para novas execuções.
+        </p>
+        <form action={testConnection}>
+          <button disabled={!enabled}>Testar conexão com n8n</button>
+        </form>
+        {preferences.map((p) => (
+          <form
+            key={p.kind}
+            className="mt-4 border-t border-border pt-4"
+            action={saveMode}
+          >
+            <input type="hidden" name="kind" value={p.kind} />
+            <label>
+              {kinds[p.kind]}
+              <select name="mode" defaultValue={p.mode}>
+                <option value="nativo">Nativo</option>
+                <option disabled={!enabled} value="n8n">
+                  n8n
+                </option>
+                <option disabled={!enabled} value="automatico">
+                  Automático com fallback seguro
+                </option>
+              </select>
+            </label>
+            <button>Salvar mecanismo</button>
+          </form>
+        ))}
+      </details>
       <form action={processJobs.bind(null, null)}>
         <button>Processar lote disponível</button>
       </form>
@@ -116,6 +167,37 @@ export default async function Automations({ searchParams }: { searchParams: Quer
               <p className="mt-2 font-bold">{e.test_mail.subject}</p>
               <p className="whitespace-pre-wrap break-all">{e.test_mail.body}</p>
             </details>
+          )}
+          {e.state === "indeterminado" && (
+            <form action={reconcile.bind(null, e.id)}>
+              <p className="break-all">
+                Confira a execução no n8n pela chave fluent:{e.id}. Se houver dúvida,
+                mantenha o evento pendente de conferência.
+              </p>
+              <label>
+                Resultado verificado
+                <select required defaultValue="" name="verified">
+                  <option value="" disabled>
+                    Selecione o resultado
+                  </option>
+                  <option value="ausente">Envio não executado · reagendar</option>
+                  <option value="ignorar">ignorar</option>
+                  {(e.kind === "distribuir"
+                    ? ["distribuir:alta", "distribuir:media", "distribuir:baixa"]
+                    : e.kind === "atraso"
+                      ? ["alertar"]
+                      : ["solicitar"]
+                  ).map((d) => (
+                    <option key={d}>{d}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="!flex">
+                <input type="checkbox" required name="checked" className="!w-4" />
+                Conferi o histórico e a chave no n8n
+              </label>
+              <button>Conciliar evento</button>
+            </form>
           )}
           {e.state === "falhou" && (
             <form action={processJobs.bind(null, e.id)}>

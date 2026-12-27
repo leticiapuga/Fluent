@@ -1,0 +1,48 @@
+{
+  "name": "Fluent · Solicitar avaliação",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "name": "Entrada",
+      "id": "entrada-2",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 0],
+      "webhookId": "feca9000-4201-41ee-88af-eeee00000002",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fluent-avaliar",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "name": "Decisão",
+      "id": "decisao-2",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [260, 0],
+      "parameters": {
+        "jsCode": "const {headers,body:b}=$input.first().json;\nconst uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;\nif (!b || b.version!==1 || b.kind!=='avaliar' || !uuid.test(b.id) || b.key!=='fluent:'+b.id || headers['idempotency-key']!==b.key) throw Error('Evento inválido');\nconst result=decision=>[{json:{version:1,id:b.id,kind:b.kind,key:b.key,decision}}];\nif(b.probe===true) return result('pong');\nif(!uuid.test(b.ticket_id)||b.order_id!==null||!['aberto','andamento','aguardando','resolvido'].includes(b.status)||!['pagamentos','acesso','tecnico','conteudo','outros'].includes(b.category)||![b.overdue,b.rated,b.assigned].every(v=>typeof v==='boolean')) throw Error('Contrato inválido');\nreturn result(b.status === 'resolvido' && !b.rated ? 'solicitar' : 'ignorar');"
+      }
+    }
+  ],
+  "connections": {
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Decisão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
