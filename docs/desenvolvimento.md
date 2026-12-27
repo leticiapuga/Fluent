@@ -66,6 +66,42 @@ Cada lote bloqueia até 50 eventos vencidos e ignora linhas já bloqueadas. Efei
 3. No ciclo seguinte, confira a prévia em **E-mail de teste**. O adaptador grava assunto, conteúdo e destinatário interno em `test_mail`. Não usa SMTP, Mailpit nem endereços reais.
 4. Para simular indisponibilidade, erros permanentes e reprocessamento, use o comando PowerShell da seção anterior trocando `support.sql` por `automation.sql`. O teste reverte as alterações ao terminar.
 
+## Indicadores
+
+Abra [Indicadores](http://localhost:3000/area/indicadores) em Minha área. O período padrão abrange hoje e os 29 dias anteriores. O PostgreSQL converte as datas de Brasília para o intervalo entre a meia-noite inicial, inclusiva, e a meia-noite seguinte ao último dia, exclusiva. Rejeita datas inválidas, períodos invertidos e páginas inválidas. As tabelas de produtos e cursos mostram dez linhas por página. Os totais usam todas as linhas filtradas.
+
+O administrador vê os quatro painéis. O professor vê apenas Educação para os cursos a que está vinculado atualmente. O atendente vê apenas Atendimento sob sua responsabilidade. A função SQL consulta o perfil ativo da sessão, sem aceitar IDs de usuários como filtros. Alunos, visitantes e contas inativas não recebem indicadores.
+
+### Comercial
+
+- Pedidos pagos são os pedidos aprovados no Stripe Sandbox com `paid_at` no período. Pedidos pendentes, cancelados e recusados ficam fora da soma.
+- Receita é a soma de `total_cents` dos pedidos pagos. Ticket médio é a receita dividida pelo número desses pedidos, arredondado para o centavo mais próximo na apresentação.
+- Cada item de pedido pago vale uma unidade, inclusive renovação. Produtos mais vendidos são ordenados por unidades em ordem decrescente, com desempate pelo título atual e pelo ID. A barra representa unidades do produto divididas pelo total de itens.
+
+### Educação
+
+- Uma matrícula elegível é um par aluno e curso com acesso que intersecta o período e ao menos uma aula na última versão aprovada até o fim do intervalo. O histórico de concessões complementa a vigência atual. Renovações não duplicam matrículas. E-books ficam de fora.
+- Progresso individual é a quantidade de aulas dessa edição concluídas até a data final dividida pela quantidade de aulas da edição, inclusive opcionais. Conclusões anteriores ao início contam. Matrículas sem conclusão entram com zero.
+- Progresso médio é a soma dos progressos individuais dividida pelas matrículas elegíveis. Taxa de conclusão é a quantidade com todas as aulas concluídas dividida pelas matrículas elegíveis. Cada matrícula tem o mesmo peso.
+
+### Atendimento
+
+- Tempo médio de resolução é a soma dos intervalos corridos entre abertura e resolução dividida pelo número de chamados resolvidos no período. O formato é horas, minutos e segundos. Para o atendente vale o responsável na resolução.
+- CSAT é a quantidade de notas 4 ou 5 dividida pelo total de avaliações registradas no período. A data e o responsável são os do evento de avaliação. Um chamado sem nota não reduz a satisfação.
+
+### Automações
+
+- A base é a execução com término no período e resultado concluído ou falha definitiva. Cada ciclo de reprocessamento finalizado conta separadamente. Pendências, esperas, indeterminados, repetições intermediárias, eventos ignorados e ações administrativas ficam fora.
+- Taxa de sucesso é a quantidade concluída dividida pelo total finalizado.
+- Taxa de fallback é a quantidade de execuções finalizadas com registro de fallback no mesmo evento, ciclo e tentativa dividida pelas finalizadas dos três tipos elegíveis (distribuição, atraso e avaliação), independentemente do modo. O aviso de fallback e a aplicação nativa contam juntos. Compras, e-mails e avisos de atribuição ficam fora desse denominador.
+
+As proporções são exibidas em porcentagem com até uma casa decimal. Sem denominador, a tela mostra um traço. Sem registros elegíveis, mostra o estado vazio. Para validar fórmulas e isolamento, execute em PowerShell na raiz do projeto com o banco local ativo. O teste reverte as alterações.
+
+```powershell
+$OutputEncoding = [Text.UTF8Encoding]::new($false)
+Get-Content -Raw -Encoding utf8 tests/integration/indicators.sql | docker exec -i supabase_db_fluent psql -U postgres -v ON_ERROR_STOP=1
+```
+
 ## Ambiente hospedado
 
 Configure o Supabase com as migrações, [modelos de e-mail](../supabase/templates), URLs de redirecionamento e senha mínima de oito caracteres com maiúscula, minúscula, número e símbolo. Use as chaves desse projeto na Vercel e mantenha `SUPABASE_SECRET_KEY` somente no servidor.

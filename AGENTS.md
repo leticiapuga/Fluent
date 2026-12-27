@@ -25,6 +25,8 @@ Etapa 08 usa src/modules/automation e a outbox transacional no PostgreSQL. Mante
 
 Etapa 09 mantém o modo nativo por padrão. Apenas distribuir, atraso e avaliar aceitam decisões do n8n, sem credenciais do banco. A confirmação passa pelo Fluent e exige a reserva vigente. Nunca reenviar ou executar fallback em um evento indeterminado sem conciliação. Consulte docs/n8n.md.
 
+Etapa 10 usa src/modules/indicators e a função indicator_report. Derivar o escopo do perfil ativo no banco e retornar somente agregados. Preservar os critérios documentados em docs/desenvolvimento.md. Executar tests/integration/indicators.sql somente na base local.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
