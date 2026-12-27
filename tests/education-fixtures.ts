@@ -11,7 +11,7 @@ export function sandbox() {
   const prefix = "test-" + crypto.randomUUID();
   async function user(role: string) {
     const email = crypto.randomUUID() + "@example.com",
-      password = crypto.randomUUID();
+      password = "Aa1!" + crypto.randomUUID();
     const result = await db.auth.admin.createUser({
       email,
       password,

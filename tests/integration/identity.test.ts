@@ -10,7 +10,7 @@ it.skipIf(process.env.FLUENT_LOCAL_TESTS !== "1")(
     const service = createClient(url, process.env.SUPABASE_SECRET_KEY!, options);
     const client = () =>
       createClient(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, options);
-    const password = crypto.randomUUID();
+    const password = "Aa1!" + crypto.randomUUID();
     const ids: string[] = [];
     async function fixture(name: string) {
       const email = crypto.randomUUID() + "@example.com";

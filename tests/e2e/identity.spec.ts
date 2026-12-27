@@ -52,7 +52,7 @@ async function cleanup(emails: string[]) {
 test("cadastro, confirmação, isolamento, edição e recuperação", async ({ page }) => {
   test.setTimeout(60000);
   const email = crypto.randomUUID() + "@example.com",
-    password = crypto.randomUUID();
+    password = "Aa1!" + crypto.randomUUID();
   const db = service();
   try {
     async function register() {
@@ -83,7 +83,7 @@ test("cadastro, confirmação, isolamento, edição e recuperação", async ({ p
     await expect(page).toHaveURL(/aviso=recuperar/);
     await link(page, email, "recovery");
     await expect(page).toHaveURL(/nova-senha/);
-    const changed = crypto.randomUUID();
+    const changed = "Aa1!" + crypto.randomUUID();
     await passwords(page, changed);
     await page.getByText("Salvar senha").click();
     await expect(page).toHaveURL(/perfil\?aviso=salvo/);
@@ -108,7 +108,7 @@ for (const role of ["professor", "atendente", "administrador"])
     const db = service();
     const email = crypto.randomUUID() + "@example.com",
       teacher = crypto.randomUUID() + "@example.com",
-      password = crypto.randomUUID();
+      password = "Aa1!" + crypto.randomUUID();
     try {
       const { data } = await db.auth.admin.createUser({
         email,
@@ -132,7 +132,7 @@ for (const role of ["professor", "atendente", "administrador"])
       await expect(page).toHaveURL(/entrar/);
       await link(page, teacher, "invite");
       await expect(page).toHaveURL(/nova-senha/);
-      await passwords(page, crypto.randomUUID());
+      await passwords(page, "Aa1!" + crypto.randomUUID());
       await page.getByText("Salvar senha").click();
       await expect(page).toHaveURL(/perfil\?aviso=salvo/);
       await page.goto("/area");

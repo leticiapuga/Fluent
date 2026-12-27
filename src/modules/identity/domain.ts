@@ -17,11 +17,22 @@ export const fullName = z
   .max(120)
   .regex(/^\S+ .+$/);
 export const email = z.string().trim().max(254).pipe(z.email());
+export const passwordRules = [
+  { label: "Pelo menos 8 caracteres", test: (s: string) => Array.from(s).length >= 8 },
+  { label: "Uma letra maiúscula (A–Z)", test: (s: string) => /[A-Z]/.test(s) },
+  { label: "Uma letra minúscula (a–z)", test: (s: string) => /[a-z]/.test(s) },
+  { label: "Um número (0–9)", test: (s: string) => /[0-9]/.test(s) },
+  { label: "Um símbolo, como !, @ ou #", test: (s: string) => /[!-/:-@\[-`{-~]/.test(s) },
+  {
+    label: "A senha é longa demais. Use menos caracteres.",
+    showOnErrorOnly: true,
+    test: (s: string) => new TextEncoder().encode(s).length <= 72,
+  },
+];
 const password = z
   .string()
-  .min(8)
   .max(72)
-  .refine((s) => new TextEncoder().encode(s).length <= 72 && !!s.trim());
+  .refine((s) => passwordRules.every((rule) => rule.test(s)));
 export const passwords = z
   .object({ senha: password, confirmacao: z.string().max(72) })
   .refine((v) => v.senha === v.confirmacao);

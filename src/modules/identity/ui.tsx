@@ -61,37 +61,7 @@ export function Email() {
     </label>
   );
 }
-export function Passwords() {
-  return (
-    <>
-      <label>
-        Senha
-        <input
-          required
-          type="password"
-          name="senha"
-          minLength={8}
-          maxLength={72}
-          autoComplete="new-password"
-        />
-      </label>
-      <small>
-        Use pelo menos 8 caracteres e até 72 bytes. Acentos podem ocupar mais de um byte.
-      </small>
-      <label>
-        Confirmar senha
-        <input
-          required
-          type="password"
-          name="confirmacao"
-          minLength={8}
-          maxLength={72}
-          autoComplete="new-password"
-        />
-      </label>
-    </>
-  );
-}
+export { Passwords } from "./passwords";
 export function Panel({
   title,
   children,
