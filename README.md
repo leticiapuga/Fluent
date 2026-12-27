@@ -59,7 +59,7 @@ Mantenha os valores reais fora do Git. O arquivo de exemplo deve continuar com o
 
 ## Autenticação
 
-1. Cadastre nome e sobrenome, e-mail e senha em /cadastro. Use pelo menos 8 caracteres e até 72 bytes. Configure o provedor com mínimo 8. A confirmação segue a configuração do Supabase. Localmente, abra http://127.0.0.1:54324 e confirme o link da mensagem. Com confirmação desligada o cadastro novo abre a área diretamente.
+1. Cadastre nome e sobrenome, e-mail e senha em /cadastro. Use pelo menos 8 caracteres e até 72 bytes. Exija maiúscula (A–Z), minúscula (a–z), número e símbolo. No Supabase hospedado configure o mínimo de 8 e os quatro grupos de caracteres em Authentication > Providers > Email. A confirmação segue a configuração do Supabase. Localmente, abra http://127.0.0.1:54324 e confirme o link da mensagem. Com confirmação desligada o cadastro novo abre a área diretamente.
 2. Verifique /perfil, edite o nome, saia e use /recuperar. Os links levam a uma tela intermediária que exige confirmação antes de consumir o token.
 3. Para o primeiro administrador, confira o e-mail e UUID em Authentication > Users ou consulte `select id,email,email_confirmed_at from auth.users;` em sessão SQL administrativa. Use apenas uma conta controlada por você com e-mail confirmado. No conteúdo de [bootstrap.sql](supabase/bootstrap.sql), substitua NULL pelo UUID entre aspas simples e execute no editor SQL do projeto. Localmente, use uma cópia temporária fora do repositório e envie o conteúdo com `Get-Content -Raw -Encoding UTF8 CAMINHO_DA_COPIA | docker exec -i supabase_db_fluent psql -U postgres -v ON_ERROR_STOP=1`. O script recusa uma segunda inicialização. Abra /area novamente.
 4. Convide contas novas na área administrativa. Abra cada convite em janela privada e defina a senha. Teste desativação mantendo a segunda sessão aberta e recarregando /perfil. A sessão pode continuar existindo no Auth, mas RLS e servidor bloqueiam o acesso ao Fluent enquanto a conta estiver inativa. Um convite com falha na promoção requer conferência administrativa pelo UUID. Não promova pelo nome.
@@ -70,6 +70,15 @@ Para publicação, use um projeto Supabase novo, aplique as migrações e config
 Consulte [migrações](supabase/migrations/README.md) e [módulos](src/modules/README.md). Clientes separados em src/lib/supabase. Use o cliente de servidor por requisição. O proxy renova cookies. Valide a sessão e a conta no servidor a cada operação.
 
 Para erros inesperados, use logError com nome de operação fixo, sem dados da requisição. Exiba mensagens genéricas ao usuário.
+
+## Área do aluno
+
+Atualize a base local com `npx supabase migration up --local`. Em [Minha área](http://localhost:3000/area/aluno), o aluno encontra o histórico de pedidos e a biblioteca de cursos e e-books, com as datas no horário de Brasília.
+
+1. Prepare um curso com duas aulas aprovadas e um e-book com PDF. Faça a compra conforme o [guia do Sandbox](docs/stripe-sandbox.md). Sem configurar o Stripe, use `npm run test:local` para testar com dados temporários que a suíte remove ao terminar.
+2. Abra o curso e marque a primeira aula como concluída. Visite a segunda, volte à biblioteca e escolha Continuar curso. O progresso deve indicar 50% e a segunda aula deve abrir. O cálculo considera todas as aulas da edição aprovada vigente, inclusive opcionais. Versões novas preservam as conclusões dos IDs mantidos.
+3. Abra o e-book e baixe o PDF. O servidor verifica a conta e o vínculo do arquivo a cada pedido e consome uma URL temporária válida por até um minuto, limitada pelo prazo restante.
+4. Em Renovar acesso, confira preço e prazo atualizados no carrinho. A confirmação do pagamento soma o período ao prazo ativo ou inicia uma nova vigência para produtos expirados. Durante a expiração, o histórico e o progresso continuam disponíveis. Um produto fora da vitrine mantém o acesso contratado e não oferece renovação.
 
 ## Administração e área do professor
 

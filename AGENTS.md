@@ -17,6 +17,8 @@ Etapa 04 usa src/modules/education e Storage privado. Preservar IDs, versões e 
 
 Etapa 05 usa src/modules/commerce e src/modules/payments. Recalcular preços em centavos no banco, preservar condições do pedido e liberar acesso apenas pela transação de confirmação do webhook assinado em Sandbox. Validar vigência em cada download. Consulte docs/stripe-sandbox.md.
 
+Etapa 06 usa src/modules/learning. Preservar progresso por aluno, produto e ID estável da aula. Considerar a edição aprovada vigente. Validar acesso no banco a cada consulta de conteúdo e gravação de atividade. Consumir URLs temporárias de PDFs somente no servidor.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
