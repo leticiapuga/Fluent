@@ -1,0 +1,76 @@
+-- Run only in local Docker. Isolate test availability and roll every change back.
+begin;
+set local plpgsql.check_asserts = on;
+select pg_advisory_xact_lock(270008);
+update public.support_agents set available=false;
+create temporary table actors as select gen_random_uuid() id,name from unnest(array['admin','buyer','other','first','second','teacher']) name;
+grant select on actors to authenticated;
+insert into auth.users(id,raw_user_meta_data) select id,jsonb_build_object('full_name','Teste '||name) from actors;
+update public.profiles p set role=(case a.name when 'admin' then 'administrador' when 'teacher' then 'professor' when 'first' then 'atendente' when 'second' then 'atendente' else 'aluno' end)::public.account_role from actors a where a.id=p.id;
+create function pg_temp.login_as(who text) returns void language sql as $$
+ select set_config('request.jwt.claim.sub',(select id::text from actors where name=who),true)
+$$;
+set local role authenticated;
+do $$
+declare
+ a uuid:=(select id from actors where name='first');
+ b uuid:=(select id from actors where name='second');
+ student uuid:=(select id from actors where name='buyer');
+ t uuid; x uuid; y uuid; start_due timestamptz;
+begin
+ perform pg_temp.login_as('buyer');
+ t:=public.open_ticket('Pagamento teste','pagamentos','Descrição inicial');
+ select due_at into start_due from public.tickets where id=t;
+ assert start_due=now()+interval '4 hours';
+ begin perform actor from public.ticket_events where ticket_id=t;raise exception 'internal identifiers';exception when insufficient_privilege then null;end;
+ assert (select agent_id is null and priority='alta' from public.tickets where id=t);
+ begin perform public.update_ticket(t,'avaliar','',null,5); raise exception 'early review'; exception when insufficient_privilege then null;end;
+ begin perform public.update_ticket(t,'responder','   '); raise exception 'empty reply'; exception when check_violation then null;end;
+ begin update public.tickets set rating=4 where id=t; raise exception 'direct mutation'; exception when insufficient_privilege then null;end;
+ perform pg_temp.login_as('other');
+ assert not exists(select from public.tickets where id=t);
+ assert not exists(select from public.ticket_events where ticket_id=t);
+ begin perform public.update_ticket(t,'responder','invasão');raise exception 'other user'; exception when insufficient_privilege then null;end;
+ perform pg_temp.login_as('teacher');
+ begin perform public.support_configure(a,true,array['pagamentos']);raise exception 'teacher'; exception when insufficient_privilege then null;end;
+ perform pg_temp.login_as('admin');
+ perform public.support_configure(a,true,array['tecnico']);
+ perform public.support_configure(b,false,array['pagamentos']);
+ assert (select agent_id is null from public.tickets where id=t);
+ begin perform public.update_ticket(t,'atribuir','',b);raise exception 'unavailable';exception when insufficient_privilege then null;end;
+ perform public.support_configure(a,true,array['pagamentos']);
+ assert (select agent_id=a from public.tickets where id=t);
+ perform public.support_configure(b,true,array['pagamentos']);
+ perform pg_temp.login_as('buyer');
+ x:=public.open_ticket('Outra compra','pagamentos','Nova questão');
+ assert (select agent_id=b from public.tickets where id=x);
+ y:=public.open_ticket('Outro assunto','outros','Outro');
+ assert (select due_at-opened_at=interval '48 hours' from public.tickets where id=y);
+ y:=public.open_ticket('Erro técnico','tecnico','Teste');
+ assert (select due_at-opened_at=interval '24 hours' from public.tickets where id=y);
+ perform pg_temp.login_as('first');
+ assert not exists(select from public.tickets where id=x);
+ begin perform public.update_ticket(t,'resolver','sem iniciar');raise exception 'transition';exception when insufficient_privilege then null;end;
+ perform public.update_ticket(t,'responder','Primeira resposta');
+ perform public.update_ticket(t,'aguardando');
+ perform pg_temp.login_as('buyer');
+ perform public.update_ticket(t,'responder','Mais informações');
+ assert (select status='andamento' and due_at=start_due from public.tickets where id=t);
+ perform pg_temp.login_as('admin');
+ perform public.update_ticket(t,'atribuir','',b);
+ assert (select count(*)=2 from public.ticket_events where ticket_id=t and kind='atribuicao');
+ perform pg_temp.login_as('first');
+ assert not exists(select from public.ticket_events where ticket_id=t);
+ begin perform public.update_ticket(t,'responder','Resposta tardia');raise exception 'old agent';exception when insufficient_privilege then null;end;
+ perform pg_temp.login_as('second');
+ perform public.update_ticket(t,'andamento');
+ perform public.update_ticket(t,'resolver','Problema resolvido');
+ assert (select resolved_at is not null and due_at=start_due from public.tickets where id=t);
+ perform pg_temp.login_as('buyer');
+ begin perform public.update_ticket(t,'responder','Reabrir');raise exception 'closed';exception when insufficient_privilege then null;end;
+ begin perform public.update_ticket(t,'avaliar','',null,6);raise exception 'out of range';exception when check_violation then null;end;
+ perform public.update_ticket(t,'avaliar','Excelente',null,5);
+ begin perform public.update_ticket(t,'avaliar','',null,1);raise exception 'duplicate';exception when insufficient_privilege then null;end;
+ assert (select rating=5 and feedback='Excelente' from public.tickets where id=t);
+end $$;
+rollback;
