@@ -19,6 +19,8 @@ Etapa 05 usa src/modules/commerce e src/modules/payments. Recalcular preços em 
 
 Etapa 06 usa src/modules/learning. Preservar progresso por aluno, produto e ID estável da aula. Considerar a edição aprovada vigente. Validar acesso no banco a cada consulta de conteúdo e gravação de atividade. Consumir URLs temporárias de PDFs somente no servidor.
 
+Etapa 07 usa src/modules/support. Restringir leitura por RLS e alterações às funções transacionais. Distribuir pela categoria, disponibilidade e menor carga ativa. Não reiniciar nem pausar o prazo em trocas de status ou de responsável. Executar tests/integration/support.sql apenas no banco local.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

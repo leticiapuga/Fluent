@@ -71,6 +71,22 @@ Consulte [migrações](supabase/migrations/README.md) e [módulos](src/modules/R
 
 Para erros inesperados, use logError com nome de operação fixo, sem dados da requisição. Exiba mensagens genéricas ao usuário.
 
+## Central de atendimento
+
+Aplique `npx supabase migration up --local` e entre na [Central de atendimento](http://localhost:3000/area/atendimento). Abra sessões separadas para cada perfil.
+
+1. Como administrador, convide um atendente em Minha área. Depois da aceitação, abra **Equipe e disponibilidade** na central, selecione as categorias e marque o atendente como disponível. Contas novas começam fora da distribuição.
+2. Como aluno, informe assunto, categoria e descrição. A prioridade depende da categoria. Pagamentos e acesso têm 4 horas, problemas técnicos e conteúdo têm 24 horas, outros têm 48 horas. O prazo é corrido desde a abertura. O banco usa instantes UTC e a interface mostra o horário de Brasília.
+3. Como atendente, filtre seus chamados. Inicie o atendimento ou responda para passar a Em andamento. Aguardar aluno mantém o prazo e conta na carga. A resposta do aluno retoma o andamento. Para encerrar, registre a resolução. O aluno pode avaliar uma única vez, de 1 a 5, com comentário opcional.
+4. Como administrador, consulte atrasados, histórico e fila. A abertura e a ativação de disponibilidade processam a fila por vencimento, considerando apenas contas ativas disponíveis com a categoria indicada. A menor carga ativa vence, com desempate pelo ID. Sem candidato, o chamado fica na fila. A pausa de um atendente mantém os chamados já atribuídos. A redistribuição volta ao estado aberto sem alterar o vencimento.
+
+Além de `npm run test:local`, execute o teste transacional de isolamento e distribuição no PowerShell local. Ele reverte os dados ao terminar.
+
+```powershell
+$OutputEncoding = [Text.UTF8Encoding]::new($false)
+Get-Content -Raw -Encoding utf8 tests/integration/support.sql | docker exec -i supabase_db_fluent psql -U postgres -v ON_ERROR_STOP=1
+```
+
 ## Área do aluno
 
 Atualize a base local com `npx supabase migration up --local`. Em [Minha área](http://localhost:3000/area/aluno), o aluno encontra o histórico de pedidos e a biblioteca de cursos e e-books, com as datas no horário de Brasília.
