@@ -21,6 +21,7 @@ export default async function Page({
       <p className="break-words">Olá, {person.full_name}!</p>
       <nav className="flex flex-wrap gap-4">
         <Link href="/area/notificacoes">Notificações</Link>
+        {person.role !== "aluno" && <Link href="/area/indicadores">Indicadores</Link>}
         {person.role === "administrador" && (
           <Link href="/area/automacoes">Central de automações</Link>
         )}
