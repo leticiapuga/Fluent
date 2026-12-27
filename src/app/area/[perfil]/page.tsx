@@ -19,6 +19,11 @@ export default async function Page({
   return (
     <Panel signed title={"Área do " + person.role} code={aviso}>
       <p className="break-words">Olá, {person.full_name}!</p>
+      {person.role !== "professor" && (
+        <Link href="/area/atendimento" className="outline-btn">
+          Central de atendimento
+        </Link>
+      )}
       {person.role === "aluno" && <Dashboard db={db} />}
       {["administrador", "professor"].includes(person.role) && (
         <Link href="/area/gestao" className="btn">
