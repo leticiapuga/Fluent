@@ -19,6 +19,12 @@ export default async function Page({
   return (
     <Panel signed title={"Área do " + person.role} code={aviso}>
       <p className="break-words">Olá, {person.full_name}!</p>
+      <nav className="flex flex-wrap gap-4">
+        <Link href="/area/notificacoes">Notificações</Link>
+        {person.role === "administrador" && (
+          <Link href="/area/automacoes">Central de automações</Link>
+        )}
+      </nav>
       {person.role !== "professor" && (
         <Link href="/area/atendimento" className="outline-btn">
           Central de atendimento

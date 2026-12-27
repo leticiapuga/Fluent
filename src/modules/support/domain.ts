@@ -61,7 +61,7 @@ export type Ticket = z.infer<typeof ticket>;
 export const event = z.object({
   seq: z.number(),
   body: z.string(),
-  actor_role: z.string(),
+  actor_role: z.string().nullable(),
   kind: z.string(),
   occurred_at: z.string(),
   state: status,

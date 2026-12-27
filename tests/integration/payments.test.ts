@@ -217,6 +217,39 @@ local(
       ).toBe(200);
       const order = await s.order(target);
       expect(order.state).toBe("aprovado");
+      // Competing processors and the three overlapping deliveries above must
+      // produce exactly one event, one inbox entry and one captured email.
+      const manager = await s.user("administrador");
+      const processBatch = () => manager.client.rpc("manage_automations").throwOnError();
+      await Promise.all([processBatch(), processBatch()]);
+      await Promise.all([processBatch(), processBatch()]);
+      const { data: jobs } = await manager.client
+        .from("automation_events")
+        .select("id,kind,state,automation_runs(id),test_mail(subject)")
+        .eq("order_id", target)
+        .throwOnError();
+      expect(jobs).toHaveLength(2);
+      for (const job of jobs) {
+        expect(job.state).toBe("concluido");
+        expect(job.automation_runs).toHaveLength(1);
+      }
+      expect(jobs.find((j) => j.kind === "email")?.test_mail).toBeTruthy();
+      expect(
+        (await s.client.from("notifications").select().throwOnError()).data,
+      ).toHaveLength(1);
+      expect(
+        (
+          await manager.client
+            .from("notifications")
+            .select()
+            .eq("recipient", s.id)
+            .throwOnError()
+        ).data,
+      ).toEqual([]);
+      expect(
+        (await s.client.from("automation_events").select().throwOnError()).data,
+      ).toEqual([]);
+      expect((await s.client.rpc("manage_automations")).error).toBeTruthy();
       expect(order.order_items[0].access_grants).toBeTruthy();
       const { data: access } = await s.client
         .from("product_access")

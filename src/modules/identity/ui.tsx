@@ -5,6 +5,8 @@ import { Card } from "@/components/ui/card";
 import { logout } from "./actions";
 export type Query = Promise<Record<string, string | string[] | undefined>>;
 const messages: Record<string, string> = {
+  reagendado: "Evento reagendado. O histórico anterior foi preservado.",
+  processado: "Lote processado. As próximas tarefas seguem o agendamento.",
   arquivo:
     "Envio não concluído. Confira o formato, o tamanho e a disponibilidade do armazenamento.",
   pdf: "Envie o PDF do e-book antes de publicar.",

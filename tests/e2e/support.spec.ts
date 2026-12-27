@@ -62,8 +62,23 @@ test("aluno abre, administração distribui, atendente resolve e aluno avalia", 
     await page.getByLabel("Resolução").fill("Orientação enviada");
     await page.getByText("Resolver chamado").click();
     await expect(page.getByText("Orientação enviada")).toBeVisible();
+    await enter(page, admin);
+    await page.goto("/area/automacoes");
+    await page.getByRole("button", { name: "Processar lote disponível" }).click();
+    await expect(page.getByText(/Lote processado/)).toBeVisible();
+    await page.getByRole("combobox", { name: "Automação" }).selectOption("avaliar");
+    await page.getByRole("button", { name: "Filtrar" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Solicitação de avaliação" }).first(),
+    ).toBeVisible();
     await enter(page, student);
-    await page.goto(path);
+    await page.goto("/area/automacoes");
+    await expect(page).toHaveURL(/area\/aluno/);
+    await page.getByRole("link", { name: "Notificações" }).click();
+    await page.getByText("Marcar como lida").click();
+    await expect(page.getByText(/Lida ·/)).toBeVisible();
+    await page.getByText("Chamado resolvido. Como foi o atendimento?").click();
+    await expect(page).toHaveURL(new RegExp(path));
     await page.getByLabel("Nota").selectOption("5");
     await page.getByText("Enviar avaliação").click();
     await expect(page.getByText("Avaliação · 5/5")).toBeVisible();

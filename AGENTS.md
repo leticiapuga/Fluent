@@ -21,6 +21,8 @@ Etapa 06 usa src/modules/learning. Preservar progresso por aluno, produto e ID e
 
 Etapa 07 usa src/modules/support. Restringir leitura por RLS e alterações às funções transacionais. Distribuir pela categoria, disponibilidade e menor carga ativa. Não reiniciar nem pausar o prazo em trocas de status ou de responsável. Executar tests/integration/support.sql apenas no banco local.
 
+Etapa 08 usa src/modules/automation e a outbox transacional no PostgreSQL. Manter pagamento e concessão de acesso na transação do webhook. Efeitos internos e prévias de e-mail usam chaves únicas. Supabase Cron processa os eventos vencidos por minuto. Execute tests/integration/automation.sql somente no Supabase local.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

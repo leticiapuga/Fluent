@@ -51,6 +51,19 @@ $OutputEncoding = [Text.UTF8Encoding]::new($false)
 Get-Content -Raw -Encoding utf8 tests/integration/support.sql | docker exec -i supabase_db_fluent psql -U postgres -v ON_ERROR_STOP=1
 ```
 
+## Automações nativas
+
+A migração de automações ativa o [Supabase Cron](https://supabase.com/docs/guides/cron) e agenda `fluent-automations` por minuto. A [Vercel Hobby](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing) limita cada tarefa a uma execução diária. O [Supabase gratuito](https://supabase.com/pricing) pode pausar por inatividade. Enquanto o banco estiver parado, a fila não avança. Ao retomar, o processador busca os eventos vencidos por ordem de prazo. Confira a execução em Cron no Supabase e acompanhe o consumo de espaço dos históricos.
+
+Cada operação grava seu evento com UUID e chave de deduplicação na mesma transação. O webhook continua responsável por confirmar o pagamento e conceder o acesso. O processamento posterior apenas avisa o aluno. A distribuição tenta atribuir imediatamente e aguarda um atendente elegível quando necessário. Abertura de chamado e ativação de disponibilidade reavaliam a fila. O vencimento ainda sem resolução alerta a administração e o responsável. A resolução solicita avaliação se ela continuar pendente.
+
+Cada lote bloqueia até 50 eventos vencidos e ignora linhas já bloqueadas. Efeitos e histórico são confirmados juntos. Falhas transitórias têm até três tentativas por ciclo, com intervalos de um e cinco minutos. Erros de contrato encerram o ciclo imediatamente. O administrador pode reagendar apenas falhas definitivas. A solicitação fica registrada e preserva o histórico. As automações críticas não têm opção de desativação.
+
+1. Abra a [central administrativa](http://localhost:3000/area/automacoes). Filtre por tipo ou estado e expanda o histórico. Use **Processar lote disponível** para antecipar a próxima passagem sem adiantar vencimentos futuros.
+2. Resolva um chamado de teste e consulte [Notificações](http://localhost:3000/area/notificacoes) com a conta do aluno. Marque a solicitação como lida e abra o link para avaliar.
+3. No ciclo seguinte, confira a prévia em **E-mail de teste**. O adaptador grava assunto, conteúdo e destinatário interno em `test_mail`. Não usa SMTP, Mailpit nem endereços reais.
+4. Para simular indisponibilidade, erros permanentes e reprocessamento, use o comando PowerShell da seção anterior trocando `support.sql` por `automation.sql`. O teste reverte as alterações ao terminar.
+
 ## Ambiente hospedado
 
 Configure o Supabase com as migrações, [modelos de e-mail](../supabase/templates), URLs de redirecionamento e senha mínima de oito caracteres com maiúscula, minúscula, número e símbolo. Use as chaves desse projeto na Vercel e mantenha `SUPABASE_SECRET_KEY` somente no servidor.
