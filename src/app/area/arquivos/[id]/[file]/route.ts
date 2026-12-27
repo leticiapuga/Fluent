@@ -14,12 +14,12 @@ export async function GET(
   if (viewer.person.role === "aluno") {
     const content = await entitlement(viewer.db, id);
     if (content?.file === file && content.kind === "ebook")
-      return download(id, "book", file);
+      return download(id, "book", file, content.expires_at);
     if (
       content?.kind === "curso" &&
       content.modules?.some((m) => m.lessons.some((l) => l.files.includes(file)))
     )
-      return download(id, "lesson", file);
+      return download(id, "lesson", file, content.expires_at);
     notFound();
   }
   const { db, item } = await access(id);

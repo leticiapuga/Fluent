@@ -29,9 +29,31 @@ export async function discard(paths: string[]) {
   const { error } = await bucket().remove(paths);
   if (error) logError("education.cleanup", error);
 }
-export async function download(product: string, kind: Asset, id: string) {
-  const { data, error } = await bucket().download(assetPath(product, kind, id));
-  if (error) return new Response(null, { status: 404 });
+export async function download(
+  product: string,
+  kind: Asset,
+  id: string,
+  expires?: string,
+) {
+  const path = assetPath(product, kind, id);
+  const unavailable = () => new Response(null, { status: 404 });
+  let data: Blob;
+  if (kind === "cover") {
+    const result = await bucket().download(path);
+    if (!result.data) return unavailable();
+    data = result.data;
+  } else {
+    // Keep the temporary URL server-side so copied links always recheck the session.
+    const end = expires ? Date.parse(expires) : Date.now() + 60000;
+    const ttl = Math.min(60, Math.floor((end - Date.now()) / 1000));
+    if (!(ttl > 0)) return unavailable();
+    const signed = await bucket().createSignedUrl(path, ttl);
+    if (!signed.data || Date.now() >= end) return unavailable();
+    const response = await fetch(signed.data.signedUrl, { cache: "no-store" });
+    if (!response.ok) return unavailable();
+    data = await response.blob();
+    if (Date.now() >= end) return unavailable();
+  }
   return new Response(data, {
     headers: {
       "Content-Type": kind === "cover" ? "image/webp" : "application/pdf",
