@@ -227,6 +227,24 @@ local(
         30 * 86400000,
       );
       await s.add();
+      const [lesson] = await s.lessons(s.p.id);
+      const args = { target: s.p.id, lesson, finish: true };
+      const progress = async () =>
+        (await s.client.rpc("student_library").throwOnError()).data[0];
+      expect(
+        (await s.client.rpc("record_lesson", { ...args, lesson: crypto.randomUUID() }))
+          .error,
+      ).toBeTruthy();
+      await Promise.all(
+        [1, 2].map(() => s.client.rpc("record_lesson", args).throwOnError()),
+      );
+      expect(await progress()).toMatchObject({
+        active: true,
+        total: 2,
+        done: 1,
+        last: lesson,
+        completed: [lesson],
+      });
       const renewed = (await s.place().throwOnError()).data;
       const next = events(renewed, (await s.prepare(renewed)).id);
       expect(await next.send(paid)).toBe(200);
@@ -248,6 +266,9 @@ local(
         expires_at: again.data.expires_at,
       });
       const other = await s.student();
+      expect((await other.client.rpc("record_lesson", args)).error).toBeTruthy();
+      expect((await other.client.rpc("student_library")).data).toEqual([]);
+      expect(await progress()).toMatchObject({ done: 1, last: lesson });
       expect(
         (await other.client.rpc("purchased_content", { target: s.p.id })).data,
       ).toBeNull();
@@ -257,6 +278,27 @@ local(
         .eq("student_id", s.id)
         .throwOnError();
       expect(await content()).toBeNull();
+      expect((await s.client.rpc("record_lesson", args)).error).toBeTruthy();
+      expect(await progress()).toMatchObject({ active: false, done: 1, last: null });
+      await s.db
+        .from("products")
+        .update({ published: true })
+        .eq("id", s.p.id)
+        .throwOnError();
+      await s.add();
+      const late = (await s.place().throwOnError()).data;
+      const payment = events(late, (await s.prepare(late)).id);
+      expect(await payment.send(paid)).toBe(200);
+      const restored = await progress();
+      expect(restored).toMatchObject({
+        active: true,
+        done: 1,
+        last: lesson,
+        completed: [lesson],
+      });
+      expect(
+        Date.parse(restored.expires_at) - Date.parse((await s.order(late)).paid_at!),
+      ).toBe(30 * 86400000);
     } finally {
       await s.cleanup();
     }
