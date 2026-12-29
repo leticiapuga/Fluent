@@ -1,3 +1,4 @@
+import { T } from "@/components/language";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { parseFilters, catalogUrl } from "@/modules/catalog/domain";
@@ -20,22 +21,24 @@ export default async function Catalog({
   const start = Math.max(1, Math.min(pages - 4, page - 2));
   return (
     <>
-      <p className="mt-6 text-sm">
-        <Link className="text-primary underline underline-offset-4" href="/">
-          Início
-        </Link>{" "}
-        / Catálogo
-      </p>
-      <h1 className="my-7">Cursos e e-books</h1>
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
+      <h1 className="my-7">
+        <T>Cursos e e-books</T>
+      </h1>
+      <div className="grid grid-cols-1 gap-7">
         <FiltersForm key={url} filters={filters} />
         <section>
           <h2 className="mb-5 text-lg" aria-live="polite">
-            {total} {total === 1 ? "produto" : "produtos"}
-            {filters.q && <span className="break-all"> para “{filters.q}”</span>}
+            {total} <T>{total === 1 ? "produto" : "produtos"}</T>
+            {filters.q && (
+              <span className="break-all">
+                {" "}
+                <T>para “</T>
+                {filters.q}”
+              </span>
+            )}
           </h2>
           {items.length ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {items.map((p) => (
                 <ProductCard
                   key={p.slug}
@@ -47,17 +50,19 @@ export default async function Catalog({
           ) : (
             <div className="rounded-2xl bg-white p-8">
               <h3 className="text-2xl">
-                {filtered
-                  ? "Nenhum resultado encontrado"
-                  : "Ainda não há produtos disponíveis"}
+                <T>
+                  {filtered
+                    ? "Nenhum resultado encontrado"
+                    : "Ainda não há produtos disponíveis"}
+                </T>
               </h3>
               {filtered && (
                 <>
                   <p className="my-4">
-                    Experimente outras palavras ou remova um dos filtros.
+                    <T>Experimente outras palavras ou remova um dos filtros.</T>
                   </p>
                   <Link href="/catalogo" className="btn">
-                    Ver todos os produtos
+                    <T>Ver todos os produtos</T>
                   </Link>
                 </>
               )}
@@ -68,7 +73,11 @@ export default async function Catalog({
               aria-label="Paginação"
               className="mt-9 flex flex-wrap items-center justify-center gap-3 font-semibold text-primary"
             >
-              {page > 1 && <Link href={catalogUrl(filters, page - 1)}>Anterior</Link>}
+              {page > 1 && (
+                <Link href={catalogUrl(filters, page - 1)}>
+                  <T>Anterior</T>
+                </Link>
+              )}
               {Array.from({ length: Math.min(5, pages) }, (_, i) => start + i).map(
                 (n) => (
                   <Link
@@ -82,7 +91,11 @@ export default async function Catalog({
                   </Link>
                 ),
               )}
-              {page < pages && <Link href={catalogUrl(filters, page + 1)}>Próxima</Link>}
+              {page < pages && (
+                <Link href={catalogUrl(filters, page + 1)}>
+                  <T>Próxima</T>
+                </Link>
+              )}
             </nav>
           )}
         </section>

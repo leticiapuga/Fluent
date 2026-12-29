@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/language";
 import { startTransition, useActionState, useState } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { embed, move, type Outline, type Lesson } from "./domain";
@@ -92,7 +93,9 @@ export function Editor({
               key={m.id}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="text-xl">Módulo {i + 1}</h3>
+                <h3 className="text-xl">
+                  <T>Módulo</T> {i + 1}
+                </h3>
                 <Arrows
                   label={"módulo " + (i + 1)}
                   index={i}
@@ -101,7 +104,7 @@ export function Editor({
                 />
               </div>
               <label>
-                Título do módulo
+                <T>Título do módulo</T>
                 <input
                   required
                   maxLength={120}
@@ -123,7 +126,7 @@ export function Editor({
                     className="grid min-w-0 gap-4 rounded-xl bg-background p-4"
                   >
                     <legend className="font-bold">
-                      Aula {i + 1}.{j + 1}
+                      <T>Aula</T> {i + 1}.{j + 1}
                     </legend>
                     <Arrows
                       label={"aula " + (j + 1)}
@@ -132,7 +135,7 @@ export function Editor({
                       change={(step) => update(i, { lessons: move(lessons, j, step) })}
                     />
                     <label>
-                      Título da aula
+                      <T>Título da aula</T>
                       <input
                         required
                         maxLength={120}
@@ -141,7 +144,7 @@ export function Editor({
                       />
                     </label>
                     <label>
-                      Descrição da aula
+                      <T>Descrição da aula</T>
                       <textarea
                         maxLength={500}
                         value={l.description}
@@ -149,7 +152,7 @@ export function Editor({
                       />
                     </label>
                     <label>
-                      Texto da aula
+                      <T>Texto da aula</T>
                       <textarea
                         rows={5}
                         maxLength={20000}
@@ -158,7 +161,7 @@ export function Editor({
                       />
                     </label>
                     <label>
-                      Vídeo do YouTube ou Vimeo
+                      <T>Vídeo do YouTube ou Vimeo</T>
                       <input
                         type="url"
                         placeholder="https://"
@@ -168,7 +171,9 @@ export function Editor({
                       />
                     </label>
                     {preview === null ? (
-                      <p role="alert">Use um link HTTPS de vídeo do YouTube ou Vimeo.</p>
+                      <p role="alert">
+                        <T>Use um link HTTPS de vídeo do YouTube ou Vimeo.</T>
+                      </p>
                     ) : preview ? (
                       <iframe
                         className="aspect-video w-full"
@@ -185,7 +190,7 @@ export function Editor({
                         checked={l.required}
                         onChange={(e) => edit({ required: e.target.checked })}
                       />
-                      Obrigatória
+                      <T>Obrigatória</T>
                     </label>
                     {l.files.map((file, n) => (
                       <div
@@ -201,13 +206,13 @@ export function Editor({
                             edit({ files: l.files.filter((f) => f !== file) })
                           }
                         >
-                          Retirar do rascunho
+                          <T>Retirar do rascunho</T>
                         </button>
                       </div>
                     ))}
                     {l.files.length < 10 && (
                       <label>
-                        Adicionar material (PDF até 3 MB)
+                        <T>Adicionar material (PDF até 3 MB)</T>
                         <input type="file" accept=".pdf" name={l.id} />
                       </label>
                     )}
@@ -217,7 +222,7 @@ export function Editor({
                         update(i, { lessons: lessons.filter((v) => v.id !== l.id) })
                       }
                     >
-                      Remover aula do rascunho
+                      <T>Remover aula do rascunho</T>
                     </button>
                   </fieldset>
                 );
@@ -243,13 +248,13 @@ export function Editor({
                     })
                   }
                 >
-                  Adicionar aula
+                  <T>Adicionar aula</T>
                 </button>
                 <button
                   type="button"
                   onClick={() => setModules(modules.filter((v) => v.id !== m.id))}
                 >
-                  Remover módulo
+                  <T>Remover módulo</T>
                 </button>
               </div>
             </section>
@@ -262,16 +267,16 @@ export function Editor({
             setModules([...modules, { id: crypto.randomUUID(), title: "", lessons: [] }])
           }
         >
-          Adicionar módulo
+          <T>Adicionar módulo</T>
         </button>
       </fieldset>
       {(sizeError || error) && <p role="alert">{sizeError || error}</p>}
       <div className="flex flex-wrap gap-3">
         <button disabled={busy || !modules.length} name="intent" value="draft">
-          Salvar rascunho
+          <T>Salvar rascunho</T>
         </button>
         <button disabled={busy || !modules.length} name="intent" value="submit">
-          Enviar para aprovação
+          <T>Enviar para aprovação</T>
         </button>
       </div>
     </form>

@@ -21,7 +21,7 @@ async function setup() {
         slug: prefix,
         kind: "curso",
         price_cents: 12345,
-        access_days: 30,
+        access_days: 365,
         description: "Descrição",
         summary: "Resumo",
         cover: 0,
@@ -31,7 +31,7 @@ async function setup() {
       .single()
       .throwOnError();
     const add = () => client.rpc("change_cart", { add_ids: [p.id, p.id] }).throwOnError();
-    const quote = { [p.id]: [12345, 30] };
+    const quote = { [p.id]: [12345, 365] };
     const place = (key = crypto.randomUUID()) =>
       client.rpc("place_order", { request_key: key, quote });
     const prepare = async (target: string) =>
@@ -147,14 +147,17 @@ local(
       expect((await s.place()).error?.code).toBe("23505");
       await db
         .from("products")
-        .update({ price_cents: 900, access_days: 7 })
+        .update({ price_cents: 900 })
         .eq("id", p.id)
         .throwOnError();
       const [one, two] = await Promise.all([prepare(a.data), prepare(a.data)]);
       expect(one.id).toBeTruthy();
       expect(one.id).toBe(two.id);
       const order = await s.order(a.data);
-      expect(order.order_items[0]).toMatchObject({ price_cents: 12345, access_days: 30 });
+      expect(order.order_items[0]).toMatchObject({
+        price_cents: 12345,
+        access_days: 365,
+      });
       expect(
         checkoutParams(order, one.id, "http://localhost:3000").line_items?.[0].price_data
           ?.unit_amount,
@@ -257,7 +260,7 @@ local(
         .single()
         .throwOnError();
       expect(Date.parse(access.expires_at) - Date.parse(access.starts_at)).toBe(
-        30 * 86400000,
+        365 * 86400000,
       );
       await s.add();
       const [lesson] = await s.lessons(s.p.id);
@@ -287,7 +290,7 @@ local(
         .single()
         .throwOnError();
       expect(Date.parse(again.data.expires_at) - Date.parse(access.expires_at)).toBe(
-        30 * 86400000,
+        365 * 86400000,
       );
       await s.db
         .from("products")
@@ -331,7 +334,7 @@ local(
       });
       expect(
         Date.parse(restored.expires_at) - Date.parse((await s.order(late)).paid_at!),
-      ).toBe(30 * 86400000);
+      ).toBe(365 * 86400000);
     } finally {
       await s.cleanup();
     }

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { session } from "@/modules/identity/session";
 import { Panel, type Query } from "@/modules/identity/ui";
 import { access } from "@/modules/education/access";
@@ -14,12 +13,10 @@ export default async function ProductPage({
   searchParams: Query;
 }) {
   const { id } = await params;
-  const back = <Link href="/area/gestao">Voltar à lista</Link>;
   if (id === "novo") {
     await session("administrador");
     return (
       <Panel signed title="Novo produto">
-        {back}
         <ProductForm />
       </Panel>
     );
@@ -40,7 +37,6 @@ export default async function ProductPage({
   const approved = current && current.state !== "aprovado" ? await latest(true) : null;
   return (
     <Panel signed title={item.title} code={(await searchParams).aviso}>
-      {back}
       {admin && <Management item={item} />}
       {item.kind === "curso" && (
         <Content admin={admin} id={id} current={current} approved={approved} />

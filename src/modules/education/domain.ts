@@ -24,7 +24,8 @@ export const commercial = product
     cover: z.coerce.number().int().min(0).max(11),
     price_cents: money,
     access_days: z.coerce.number().int().positive().max(2147483647),
-  });
+  })
+  .refine((p) => p.kind !== "curso" || p.access_days === 365, { path: ["access_days"] });
 export const staffProduct = product.extend({ published: z.boolean() });
 export type StaffProduct = z.infer<typeof staffProduct>;
 export const states = {

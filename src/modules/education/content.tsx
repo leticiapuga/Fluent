@@ -1,3 +1,4 @@
+import { T } from "@/components/language";
 import { states, type Version, type Outline } from "./domain";
 import { review } from "./editorial-actions";
 import { Editor } from "./editor";
@@ -9,16 +10,19 @@ function Preview({ id, data }: { id: string; data: Version }) {
     <div className="grid gap-5 break-words">
       {data.submitted_at && (
         <p className="break-all text-sm">
-          Envio em {date(data.submitted_at)} · Autor {data.author_id}
+          <T>Envio em</T> {date(data.submitted_at)} <T>· Autor</T> {data.author_id}
         </p>
       )}
       {data.reviewed_at && (
         <p className="break-all text-sm">
-          Revisão em {date(data.reviewed_at)} · Responsável {data.reviewed_by}
+          <T>Revisão em</T> {date(data.reviewed_at)} <T>· Responsável</T>{" "}
+          {data.reviewed_by}
         </p>
       )}
       {data.reason && (
-        <p className="rounded-xl bg-orange-50 p-4">Justificativa: {data.reason}</p>
+        <p className="rounded-xl bg-orange-50 p-4">
+          <T>Justificativa:</T> {data.reason}
+        </p>
       )}
       <Lessons id={id} modules={data.modules} />
     </div>
@@ -75,7 +79,9 @@ export function Content({
   const waiting = current?.state === "aguardando";
   return (
     <section id="conteudo" className="grid min-w-0 gap-5 border-t border-border pt-6">
-      <h2>Conteúdo do curso</h2>
+      <h2>
+        <T>Conteúdo do curso</T>
+      </h2>
       <p>
         {current
           ? "Versão " + current.version + " · " + states[current.state]
@@ -84,7 +90,7 @@ export function Content({
       {approved && approved.version !== current?.version && (
         <details>
           <summary className="mb-4 font-bold text-primary">
-            Versão vigente · {approved.version}
+            <T>Versão vigente ·</T> {approved.version}
           </summary>
           <Preview id={id} data={approved} />
         </details>
@@ -93,20 +99,22 @@ export function Content({
       {admin && waiting && (
         <form action={review.bind(null, id, current.revision)}>
           <label>
-            Justificativa da rejeição
+            <T>Justificativa da rejeição</T>
             <textarea maxLength={1000} name="reason" />
           </label>
           <div className="flex flex-wrap gap-3">
             <button name="decision" value="aprovar">
-              Aprovar conteúdo
+              <T>Aprovar conteúdo</T>
             </button>
             <button name="decision" value="rejeitar" className="!bg-red-800">
-              Rejeitar conteúdo
+              <T>Rejeitar conteúdo</T>
             </button>
           </div>
           <small>
-            A aprovação substitui a versão vigente e mantém a visibilidade comercial do
-            curso.
+            <T>
+              A aprovação substitui a versão vigente e mantém a visibilidade comercial do
+              curso.
+            </T>
           </small>
         </form>
       )}
@@ -114,13 +122,15 @@ export function Content({
         <>
           {current?.reason && (
             <p className="break-words rounded-xl bg-orange-50 p-4">
-              Justificativa: {current.reason}
+              <T>Justificativa:</T> {current.reason}
             </p>
           )}
           {current?.state === "aprovado" && (
             <p>
-              A edição criará uma nova versão. A atual segue vigente até a próxima
-              aprovação.
+              <T>
+                A edição criará uma nova versão. A atual segue vigente até a próxima
+                aprovação.
+              </T>
             </p>
           )}
           <Editor

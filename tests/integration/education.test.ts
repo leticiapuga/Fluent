@@ -18,7 +18,7 @@ it.skipIf(process.env.FLUENT_LOCAL_TESTS !== "1")(
         cover: 3,
         slug: prefix,
         price_cents: 1000,
-        access_days: 45,
+        access_days: 365,
       };
       const { data, error } = await admin
         .from("products")
@@ -30,7 +30,7 @@ it.skipIf(process.env.FLUENT_LOCAL_TESTS !== "1")(
       expect(data!.published).toBe(false);
       const { data: ebook } = await admin
         .from("products")
-        .insert({ ...product, kind: "ebook", slug: prefix + "-ebook" })
+        .insert({ ...product, access_days: 45, kind: "ebook", slug: prefix + "-ebook" })
         .select()
         .single()
         .throwOnError();
@@ -39,7 +39,7 @@ it.skipIf(process.env.FLUENT_LOCAL_TESTS !== "1")(
           .error?.code,
       ).toBe("23514");
       expect((await admin.from("products").insert(product)).error?.code).toBe("23505");
-      for (const patch of [{ price_cents: 0 }, { access_days: -1 }])
+      for (const patch of [{ price_cents: 0 }, { access_days: -1 }, { access_days: 30 }])
         expect(
           (await admin.from("products").update(patch).eq("id", id)).error?.code,
         ).toBe("23514");

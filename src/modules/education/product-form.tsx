@@ -1,9 +1,11 @@
 "use client";
-import { startTransition, useActionState } from "react";
+import { T } from "@/components/language";
+import { startTransition, useActionState, useState } from "react";
 import { languages, kinds, levels } from "@/modules/catalog/domain";
 import { saveProduct } from "./product-actions";
 import { type StaffProduct } from "./domain";
 export function ProductForm({ item }: { item?: StaffProduct }) {
+  const [course, setCourse] = useState(!item || item.kind === "curso");
   const [error, action, busy] = useActionState(
     saveProduct.bind(null, item?.id ?? ""),
     "",
@@ -17,11 +19,11 @@ export function ProductForm({ item }: { item?: StaffProduct }) {
       }}
     >
       <label>
-        Título
+        <T>Título</T>
         <input name="title" required maxLength={150} defaultValue={item?.title} />
       </label>
       <label>
-        Endereço (slug)
+        <T>Endereço (slug)</T>
         <input
           name="slug"
           required
@@ -32,11 +34,11 @@ export function ProductForm({ item }: { item?: StaffProduct }) {
         />
       </label>
       <label>
-        Resumo
+        <T>Resumo</T>
         <textarea name="summary" required maxLength={250} defaultValue={item?.summary} />
       </label>
       <label>
-        Descrição completa
+        <T>Descrição completa</T>
         <textarea
           name="description"
           rows={5}
@@ -48,15 +50,15 @@ export function ProductForm({ item }: { item?: StaffProduct }) {
       <div className="grid gap-4 sm:grid-cols-3">
         {item ? (
           <p>
-            Formato
+            <T>Formato</T>
             <br />
             <strong>{kinds[item.kind]}</strong>
             <input type="hidden" name="kind" value={item.kind} />
           </p>
         ) : (
           <label>
-            Formato
-            <select name="kind">
+            <T>Formato</T>
+            <select name="kind" onChange={(e) => setCourse(e.target.value === "curso")}>
               {Object.entries(kinds).map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
@@ -66,7 +68,7 @@ export function ProductForm({ item }: { item?: StaffProduct }) {
           </label>
         )}
         <label>
-          Idioma
+          <T>Idioma</T>
           <select name="language" defaultValue={item?.language}>
             {Object.entries(languages).map(([k, v]) => (
               <option key={k} value={k}>
@@ -76,7 +78,7 @@ export function ProductForm({ item }: { item?: StaffProduct }) {
           </select>
         </label>
         <label>
-          Nível
+          <T>Nível</T>
           <select name="level" defaultValue={item?.level}>
             {Object.keys(levels).map((k) => (
               <option key={k}>{k}</option>
@@ -86,7 +88,7 @@ export function ProductForm({ item }: { item?: StaffProduct }) {
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <label>
-          Preço (R$)
+          <T>Preço (R$)</T>
           <input
             name="price_cents"
             inputMode="decimal"
@@ -96,18 +98,20 @@ export function ProductForm({ item }: { item?: StaffProduct }) {
           />
         </label>
         <label>
-          Acesso em dias
+          <T>Acesso em dias</T>
           <input
             type="number"
             min={1}
             name="access_days"
             required
-            defaultValue={item?.access_days}
+            key={String(course)}
+            readOnly={course}
+            defaultValue={course ? 365 : item?.access_days}
           />
         </label>
       </div>
       <label>
-        Capa padrão
+        <T>Capa padrão</T>
         <select name="cover" defaultValue={item?.cover ?? 0}>
           {[
             "Londres",
@@ -131,8 +135,10 @@ export function ProductForm({ item }: { item?: StaffProduct }) {
       </label>
       {!item && (
         <p>
-          O produto será criado fora da loja. Depois, envie os arquivos e escolha quando
-          publicar.
+          <T>
+            O produto será criado fora da loja. Depois, envie os arquivos e escolha quando
+            publicar.
+          </T>
         </p>
       )}
       {error && <p role="alert">{error}</p>}

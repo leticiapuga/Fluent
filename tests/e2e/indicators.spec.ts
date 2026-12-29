@@ -38,7 +38,7 @@ test("indicadores por perfil, período vazio, filtros e layout móvel", async ({
             level: "A1",
             cover: 0,
             price_cents: 5000,
-            access_days: 30,
+            access_days: 365,
           })
           .throwOnError();
         await s.db

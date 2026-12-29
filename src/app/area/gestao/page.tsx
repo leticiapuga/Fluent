@@ -1,3 +1,4 @@
+import { T } from "@/components/language";
 import Link from "next/link";
 import { Panel, type Query } from "@/modules/identity/ui";
 import { staff } from "@/modules/education/access";
@@ -35,13 +36,21 @@ export default async function ManagementPage({ searchParams }: { searchParams: Q
       {admin && (
         <nav className="flex flex-wrap items-center gap-5">
           <Link className="btn" href={origin + "/novo"}>
-            Novo produto
+            <T>Novo produto</T>
           </Link>
-          <Link href={origin}>Todos os produtos</Link>
-          <Link href={origin + "?fila=revisao"}>Aguardando aprovação</Link>
+          <Link href={origin}>
+            <T>Todos os produtos</T>
+          </Link>
+          <Link href={origin + "?fila=revisao"}>
+            <T>Aguardando aprovação</T>
+          </Link>
         </nav>
       )}
-      {pending && <h2>Fila de revisão</h2>}
+      {pending && (
+        <h2>
+          <T>Fila de revisão</T>
+        </h2>
+      )}
       {items.length === 0 && (
         <p>
           {pending
@@ -72,8 +81,16 @@ export default async function ManagementPage({ searchParams }: { searchParams: Q
         ))}
       </ul>
       <nav className="flex gap-6">
-        {page > 1 && <Link href={url + (page - 1)}>Anterior</Link>}
-        {items.length > 12 && <Link href={url + (page + 1)}>Próxima</Link>}
+        {page > 1 && (
+          <Link href={url + (page - 1)}>
+            <T>Anterior</T>
+          </Link>
+        )}
+        {items.length > 12 && (
+          <Link href={url + (page + 1)}>
+            <T>Próxima</T>
+          </Link>
+        )}
       </nav>
     </Panel>
   );

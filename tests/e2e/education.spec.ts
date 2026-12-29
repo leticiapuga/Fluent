@@ -19,7 +19,8 @@ async function create(page: Page, slug: string, kind: string) {
   await page.getByLabel("Descrição completa").fill("Detalhes do conteúdo");
   await page.getByLabel("Formato").selectOption(kind);
   await page.getByLabel("Preço").fill("19,99");
-  await page.getByLabel("Acesso em dias").fill("90");
+  if (kind === "ebook") await page.getByLabel("Acesso em dias").fill("90");
+  else await expect(page.getByLabel("Acesso em dias")).toHaveValue("365");
   await page.getByText("Salvar produto").click();
   await expect(page).toHaveURL(/gestao\/[a-f0-9-]{36}\?aviso=salvo/);
   await expect(page.getByText("Fora da loja")).toBeVisible();
@@ -94,11 +95,12 @@ test("cadastra e-book, envia capa e protege PDF privado", async ({ page, request
 test("vincula, reordena, envia, rejeita e aprova nova versão", async ({
   page,
   browser,
+  baseURL,
 }) => {
   test.setTimeout(60000);
   const { user, prefix, cleanup } = sandbox();
   const editor = await browser.newPage({
-    baseURL: "http://127.0.0.1:3101",
+    baseURL,
     viewport: { width: 375, height: 890 },
   });
   try {
@@ -111,7 +113,7 @@ test("vincula, reordena, envia, rejeita e aprova nova versão", async ({
     await page.getByText("Vincular professor").click();
     await expect(page.getByText("Desvincular")).toBeVisible();
     await login(editor, teacher);
-    await editor.getByText("Meus cursos").click();
+    await editor.getByRole("main").getByText("Meus cursos").click();
     await editor.getByText("Material " + prefix).click();
     await expect(editor.getByText("Publicar na loja")).toHaveCount(0);
     await editor.getByText("Adicionar módulo").click();

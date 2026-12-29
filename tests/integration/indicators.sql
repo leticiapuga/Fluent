@@ -23,7 +23,7 @@ begin
  for i in 1..12 loop
   p:=gen_random_uuid();
   insert into public.products(id,slug,title,summary,description,cover,kind,language,level,price_cents,access_days)
-   values(p,p::text,'Produto '||i,'Resumo','Descrição',0,'curso','ingles','A1',3333,90);
+   values(p,p::text,'Produto '||i,'Resumo','Descrição',0,'curso','ingles','A1',3333,365);
   insert into public.order_items values(o,p,'Produto '||i,'curso',1000,30);
   if i=1 then
    insert into public.order_items values(renewal,p,'Produto 1','curso',1000,30);

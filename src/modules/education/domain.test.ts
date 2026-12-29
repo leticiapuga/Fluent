@@ -14,7 +14,7 @@ describe("gestão", () => {
       summary: "Texto",
       description: "Descrição",
       price_cents: "10",
-      access_days: "30",
+      access_days: "365",
       slug: "novo-curso",
       level: "A1",
       language: "ingles",
@@ -24,6 +24,7 @@ describe("gestão", () => {
     for (const patch of [
       { title: " " },
       { slug: "a b" },
+      { access_days: "30" },
       { access_days: "0" },
       { access_days: "2.5" },
     ])

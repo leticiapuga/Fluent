@@ -1,3 +1,4 @@
+import { T } from "@/components/language";
 import { Cover } from "@/modules/catalog/cards";
 import { assign, asset, publish } from "./product-actions";
 import { ProductForm } from "./product-form";
@@ -32,7 +33,11 @@ export async function Management({ item }: { item: StaffProduct }) {
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <strong>{item.published ? "Publicado na loja" : "Fora da loja"}</strong>
-        {item.published && <Link href={"/catalogo/" + item.slug}>Ver na loja</Link>}
+        {item.published && (
+          <Link href={"/catalogo/" + item.slug}>
+            <T>Ver na loja</T>
+          </Link>
+        )}
         <form action={publish.bind(null, id)}>
           <button name="publicar" value={item.published ? "nao" : "sim"}>
             {item.published ? "Despublicar" : "Publicar na loja"}
@@ -41,19 +46,21 @@ export async function Management({ item }: { item: StaffProduct }) {
       </div>
       <details>
         <summary className="mb-4 font-bold text-primary">
-          Editar produto, preço e acesso
+          <T>Editar produto, preço e acesso</T>
         </summary>
         <ProductForm item={item} />
       </details>
       <details>
-        <summary className="mb-4 font-bold text-primary">Gerenciar capa</summary>
+        <summary className="mb-4 font-bold text-primary">
+          <T>Gerenciar capa</T>
+        </summary>
         <div className="grid gap-4">
           <Cover item={item} />
           <Upload id={id} kind="cover" />
           {item.cover_file && (
             <form action={asset.bind(null, id)}>
               <button name="tipo" value="reset">
-                Restaurar capa padrão
+                <T>Restaurar capa padrão</T>
               </button>
             </form>
           )}
@@ -63,9 +70,13 @@ export async function Management({ item }: { item: StaffProduct }) {
         <Teachers id={id} />
       ) : (
         <>
-          <h2>Arquivo privado</h2>
+          <h2>
+            <T>Arquivo privado</T>
+          </h2>
           {book && (
-            <a href={"/area/arquivos/" + id + "/" + book.file_id}>Baixar PDF atual</a>
+            <a href={"/area/arquivos/" + id + "/" + book.file_id}>
+              <T>Baixar PDF atual</T>
+            </a>
           )}
           <Upload id={id} kind="book" />
         </>
@@ -88,8 +99,14 @@ async function Teachers({ id }: { id: string }) {
   const options = people.data.filter((p) => p.active && !assigned.has(p.id));
   return (
     <section className="grid gap-4">
-      <h2>Professores vinculados</h2>
-      {!assigned.size && <p>Nenhum professor vinculado.</p>}
+      <h2>
+        <T>Professores vinculados</T>
+      </h2>
+      {!assigned.size && (
+        <p>
+          <T>Nenhum professor vinculado.</T>
+        </p>
+      )}
       {people.data
         .filter((p) => assigned.has(p.id))
         .map((p) => (
@@ -103,17 +120,17 @@ async function Teachers({ id }: { id: string }) {
               {p.full_name} · {p.id.slice(0, 8)}
             </span>
             <button name="operation" value="remover">
-              Desvincular
+              <T>Desvincular</T>
             </button>
           </form>
         ))}
       {options.length ? (
         <form action={assign.bind(null, id)}>
           <label>
-            Professor
+            <T>Professor</T>
             <select name="teacher" required defaultValue="">
               <option value="" disabled>
-                Selecione um professor
+                <T>Selecione um professor</T>
               </option>
               {options.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -123,11 +140,13 @@ async function Teachers({ id }: { id: string }) {
             </select>
           </label>
           <button name="operation" value="vincular">
-            Vincular professor
+            <T>Vincular professor</T>
           </button>
         </form>
       ) : (
-        <p>Não há outros professores ativos disponíveis.</p>
+        <p>
+          <T>Não há outros professores ativos disponíveis.</T>
+        </p>
       )}
     </section>
   );
