@@ -1,3 +1,5 @@
+import { T } from "@/components/language";
+import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { money } from "./domain";
@@ -19,34 +21,35 @@ export function CartSummary({
           ...cart.items,
           ...cart.unavailable.map((id) => ({ id, unavailable: true })),
         ].map((item) => (
-          <li
-            className="flex flex-wrap items-center justify-between gap-4 py-5"
-            key={item.id}
-          >
+          <li className="flex items-center gap-3 py-5" key={item.id}>
             {"title" in item ? (
               <>
-                <div>
+                <div className="min-w-0 flex-1 wrap-anywhere">
                   <Link className="more" href={"/catalogo/" + item.slug}>
                     {item.title}
                   </Link>
                   <p className="text-sm text-muted">
-                    {item.kind === "curso" ? "Curso" : "E-book"} · Acesso por{" "}
-                    {item.access_days} dias
+                    <T>{item.kind === "curso" ? "Curso" : "E-book"}</T>{" "}
+                    <T>· Acesso por</T> {item.access_days} <T>dias</T>
                   </p>
                 </div>
                 <strong>{money(item.price_cents)}</strong>
               </>
             ) : (
-              <span>Produto indisponível. Remova para continuar.</span>
+              <span>
+                <T>Produto indisponível. Remova para continuar.</T>
+              </span>
             )}
             {edit && (
               <form action={changeCart.bind(null, item.id, "remove")}>
-                <button className="min-h-11 text-red-800 underline">
-                  Remover
-                  <span className="sr-only">
-                    {" "}
-                    {"title" in item ? item.title : "produto indisponível"}
-                  </span>
+                <button
+                  aria-label={
+                    "Remover " + ("title" in item ? item.title : "produto indisponível")
+                  }
+                  title="Remover item"
+                  className="grid size-11 place-items-center rounded-xl text-red-700 transition-colors duration-200 hover:bg-red-50"
+                >
+                  <Trash2 aria-hidden size={19} />
                 </button>
               </form>
             )}
@@ -54,7 +57,9 @@ export function CartSummary({
         ))}
       </ul>
       <Card className="grid gap-5 p-6">
-        <h2 className="text-2xl">Resumo da compra</h2>
+        <h2 className="text-2xl">
+          <T>Resumo da compra</T>
+        </h2>
         <p className="flex flex-wrap justify-between gap-2">
           Subtotal <span>{money(cart.total)}</span>
         </p>
@@ -63,7 +68,7 @@ export function CartSummary({
         </strong>
         {children}
         <p className="text-sm text-muted">
-          Ambiente de demonstração. Use apenas cartões de teste.
+          <T>Ambiente de demonstração. Use apenas cartões de teste.</T>
         </p>
       </Card>
     </div>

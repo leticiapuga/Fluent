@@ -1,3 +1,4 @@
+import { T } from "@/components/language";
 import type { Outline } from "@/modules/education/domain";
 import { Progress, type library } from "./library";
 import { record } from "./actions";
@@ -17,7 +18,12 @@ export function Classroom({
   );
   const current =
     list.find((entry) => entry.lesson.id === (selected ?? item.last)) ?? list[0];
-  if (!current) return <p>Não há aulas disponíveis.</p>;
+  if (!current)
+    return (
+      <p>
+        <T>Não há aulas disponíveis.</T>
+      </p>
+    );
   const { lesson, module, i } = current;
   const index = list.indexOf(current);
   const completed = new Set(item.completed);
@@ -34,7 +40,7 @@ export function Classroom({
             className="rounded-xl border border-border p-3"
           >
             <summary className="cursor-pointer break-words font-bold">
-              Módulo {n + 1} · {m.title}
+              <T>Módulo</T> {n + 1} · {m.title}
             </summary>
             <ol className="mt-2 grid gap-1">
               {m.lessons.map((l) => (
@@ -46,7 +52,12 @@ export function Classroom({
                   >
                     {completed.has(l.id) ? "✓ " : ""}
                     {l.title}
-                    {completed.has(l.id) && <span className="sr-only"> concluída</span>}
+                    {completed.has(l.id) && (
+                      <span className="sr-only">
+                        {" "}
+                        <T>concluída</T>
+                      </span>
+                    )}
                   </a>
                 </li>
               ))}
@@ -57,7 +68,7 @@ export function Classroom({
       <article className="grid min-w-0 gap-4 break-words">
         <div>
           <p className="text-sm font-semibold text-primary">
-            {module.title} · Aula {index + 1} de {list.length} ·{" "}
+            {module.title} <T>· Aula</T> {index + 1} <T>de</T> {list.length} ·{" "}
             {lesson.required ? "Obrigatória" : "Opcional"}
           </p>
           <h2>{lesson.title}</h2>
@@ -74,26 +85,32 @@ export function Classroom({
         <p className="whitespace-pre-wrap leading-7">{lesson.text}</p>
         {lesson.files.map((file, n) => (
           <a key={file} href={"/area/arquivos/" + item.id + "/" + file}>
-            Baixar material {n + 1} (PDF)
+            <T>Baixar material</T> {n + 1} (PDF)
           </a>
         ))}
         {completed.has(lesson.id) ? (
           <p role="status" className="font-bold text-primary">
-            ✓ Aula concluída
+            <T>✓ Aula concluída</T>
           </p>
         ) : (
           <form action={record.bind(null, item.id, lesson.id, true)}>
-            <button>Marcar como concluída</button>
+            <button>
+              <T>Marcar como concluída</T>
+            </button>
           </form>
         )}
         <nav
           className="flex flex-wrap justify-between gap-3"
           aria-label="Navegação entre aulas"
         >
-          {index > 0 && <a href={url(list[index - 1].lesson.id)}>← Aula anterior</a>}
+          {index > 0 && (
+            <a href={url(list[index - 1].lesson.id)}>
+              <T>← Aula anterior</T>
+            </a>
+          )}
           {index + 1 < list.length && (
             <a className="ml-auto" href={url(list[index + 1].lesson.id)}>
-              Próxima aula →
+              <T>Próxima aula →</T>
             </a>
           )}
         </nav>

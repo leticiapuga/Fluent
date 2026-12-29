@@ -28,9 +28,9 @@ test("carrinho persistente, login, pedido, retorno sem confirmação e cancelame
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/carrinho/);
     expect((await student.client.from("cart_items").select()).data).toHaveLength(1);
-    await page.getByText("Revisar compra").click();
+    await page.getByText("Continuar para confirmação").click();
     await expect(page.getByText(student.email, { exact: false })).toBeVisible();
-    await page.getByText("Criar pedido").click();
+    await page.getByText("Confirmar compra").click();
     await expect(page).toHaveURL(/area\/pedidos\//);
     const url = page.url();
     await page.goto(url + "?success=true&payment_status=paid");
@@ -40,7 +40,8 @@ test("carrinho persistente, login, pedido, retorno sem confirmação e cancelame
     await expect(
       page.getByRole("heading", { name: "Pagamento cancelado" }),
     ).toBeVisible();
-    await page.getByText("Meus pedidos").click();
+    await page.getByLabel("Abrir menu").click();
+    await page.getByRole("dialog").getByText("Meus pedidos").click();
     await page.getByText("Ver pedido").click();
     await expect(
       page.getByRole("heading", { name: "Pagamento cancelado" }),
@@ -110,6 +111,8 @@ test("PDF privado fora do catálogo só pode ser baixado durante a vigência", a
     await page.getByLabel("Senha", { exact: true }).fill(student.password);
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/area\/aluno/);
+    await page.getByText("Abrir e-book").click();
+    await expect(page.getByRole("dialog").getByText(/próxima versão/)).toBeVisible();
     await page.goto("/area/acesso/" + id);
     const path = "/area/arquivos/" + id + "/" + file;
     await expect(page.getByText("Baixar e-book (PDF)")).toHaveAttribute("href", path);

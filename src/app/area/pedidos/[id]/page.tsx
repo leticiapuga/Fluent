@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { T } from "@/components/language";
+import { AccessDialog } from "@/modules/learning/access-dialog";
 import { Panel } from "@/modules/identity/ui";
 import { ownedOrder } from "@/modules/commerce/orders";
 import { payment } from "@/modules/commerce/actions";
@@ -31,31 +32,39 @@ export default async function OrderPage({
   return (
     <Panel signed title={statusText[order.state]}>
       <p className="break-all text-sm">
-        Pedido #{order.id.slice(0, 8)} · {dateTime(order.created_at)}
+        <T>Pedido #</T>
+        {order.id.slice(0, 8)} · {dateTime(order.created_at)}
         <br />
         {order.student_name} · {order.email}
       </p>
       <p role="status" className="rounded-xl bg-background p-4">
-        {messages[order.state]}
+        <T>{messages[order.state]}</T>
       </p>
       {erro && open && (
         <p role="alert">
-          Não foi possível concluir a operação. Confira a disponibilidade dos itens e
-          atualize o pedido antes de tentar novamente.
+          <T>
+            Não foi possível concluir a operação. Confira a disponibilidade dos itens e
+            atualize o pedido antes de tentar novamente.
+          </T>
         </p>
       )}
       {order.order_items.map((item) => {
         const access = item.access_grants;
         return (
-          <article className="border-b border-border pb-4" key={item.product_id}>
+          <article
+            className="grid justify-items-start gap-2 rounded-2xl border border-border p-5"
+            key={item.product_id}
+          >
             <strong>{item.title}</strong>
             <p>
-              {item.access_days} dias · {money(item.price_cents)}
+              {item.access_days} <T>dias ·</T> {money(item.price_cents)}
             </p>
             {access && (
               <>
-                <p>Validade após esta compra até {dateTime(access.expires_at)}</p>
-                <Link href={"/area/acesso/" + item.product_id}>Acessar produto</Link>
+                <p>
+                  <T>Validade após esta compra até</T> {dateTime(access.expires_at)}
+                </p>
+                <AccessDialog id={item.product_id} title={item.title} />
               </>
             )}
           </article>
@@ -67,21 +76,26 @@ export default async function OrderPage({
           {configured ? (
             <form action={payment.bind(null, order.id, false)}>
               <button>
-                {attempt ? "Retomar pagamento" : "Pagar com Stripe Sandbox"}
+                <T>{attempt ? "Retomar pagamento" : "Pagar com Stripe Sandbox"}</T>
               </button>
             </form>
           ) : (
-            <p>Pagamento indisponível até configurar o Stripe Sandbox.</p>
+            <p>
+              <T>Pagamento indisponível até configurar o Stripe Sandbox.</T>
+            </p>
           )}
           {(!attempt || configured) && (
             <form action={payment.bind(null, order.id, true)}>
-              <button className="!bg-red-800">Cancelar pedido</button>
+              <button className="!bg-red-800">
+                <T>Cancelar pedido</T>
+              </button>
             </form>
           )}
-          <a href={"/area/pedidos/" + order.id}>Atualizar situação</a>
+          <a href={"/area/pedidos/" + order.id}>
+            <T>Atualizar situação</T>
+          </a>
         </>
       )}
-      <Link href="/area/pedidos">Meus pedidos</Link>
     </Panel>
   );
 }

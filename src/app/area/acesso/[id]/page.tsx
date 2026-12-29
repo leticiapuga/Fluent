@@ -1,3 +1,4 @@
+import { T } from "@/components/language";
 import Link from "next/link";
 import { session } from "@/modules/identity/session";
 import { Panel } from "@/modules/identity/ui";
@@ -20,16 +21,26 @@ export default async function AccessPage({
   if (!data || !item)
     return (
       <Panel title="Acesso indisponível" signed>
-        <p>Você não tem acesso ativo a este produto.</p>
-        <Link href="/area/aluno#biblioteca">Minha biblioteca</Link>
-        <Link href="/area/pedidos">Meus pedidos</Link>
+        <p>
+          <T>Você não tem acesso ativo a este produto.</T>
+        </p>
+        <Link href="/area/aluno#biblioteca">
+          <T>Minha biblioteca</T>
+        </Link>
+        <Link href="/area/pedidos">
+          <T>Meus pedidos</T>
+        </Link>
       </Panel>
     );
   return (
     <Panel title={data.title} signed>
-      <p>Acesso válido até {dateTime(data.expires_at)}.</p>
+      <p>
+        <T>Acesso válido até</T> {dateTime(data.expires_at)}.
+      </p>
       {data.file ? (
-        <a href={"/area/arquivos/" + id + "/" + data.file}>Baixar e-book (PDF)</a>
+        <a href={"/area/arquivos/" + id + "/" + data.file}>
+          <T>Baixar e-book (PDF)</T>
+        </a>
       ) : data.modules ? (
         <Classroom
           item={item}
@@ -38,14 +49,18 @@ export default async function AccessPage({
         />
       ) : (
         <p>
-          O acesso está ativo. O material demonstrativo deste produto ainda não foi
-          disponibilizado.
+          <T>
+            O acesso está ativo. O material demonstrativo deste produto ainda não foi
+            disponibilizado.
+          </T>
         </p>
       )}
       <Link prefetch={false} href="/area/aluno#biblioteca">
-        Minha biblioteca
+        <T>Minha biblioteca</T>
       </Link>
-      <Link href="/area/pedidos">Meus pedidos</Link>
+      <Link href="/area/pedidos">
+        <T>Meus pedidos</T>
+      </Link>
     </Panel>
   );
 }

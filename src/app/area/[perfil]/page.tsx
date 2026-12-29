@@ -1,3 +1,4 @@
+import { T } from "@/components/language";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { role } from "@/modules/identity/domain";
@@ -16,22 +17,32 @@ export default async function Page({
   if (!parsed.success) notFound();
   const { person, db } = await session(parsed.data);
   const { aviso, pagina } = await searchParams;
+  if (person.role === "aluno") {
+    return <Dashboard db={db} name={person.full_name} code={aviso} />;
+  }
   return (
     <Panel signed title={"Área do " + person.role} code={aviso}>
-      <p className="break-words">Olá, {person.full_name}!</p>
+      <p className="break-words">
+        <T>Olá,</T> {person.full_name}!
+      </p>
       <nav className="flex flex-wrap gap-4">
-        <Link href="/area/notificacoes">Notificações</Link>
-        {person.role !== "aluno" && <Link href="/area/indicadores">Indicadores</Link>}
+        <Link href="/area/notificacoes">
+          <T>Notificações</T>
+        </Link>
+        <Link href="/area/indicadores">
+          <T>Indicadores</T>
+        </Link>
         {person.role === "administrador" && (
-          <Link href="/area/automacoes">Central de automações</Link>
+          <Link href="/area/automacoes">
+            <T>Central de automações</T>
+          </Link>
         )}
       </nav>
       {person.role !== "professor" && (
         <Link href="/area/atendimento" className="outline-btn">
-          Central de atendimento
+          <T>Central de atendimento</T>
         </Link>
       )}
-      {person.role === "aluno" && <Dashboard db={db} />}
       {["administrador", "professor"].includes(person.role) && (
         <Link href="/area/gestao" className="btn">
           {person.role === "administrador"

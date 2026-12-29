@@ -1,3 +1,5 @@
+import { T } from "@/components/language";
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { readCart } from "@/modules/commerce/cart";
 import { CartSummary } from "@/modules/commerce/summary";
@@ -20,43 +22,47 @@ export default async function Cart({
   const student = cart.role === "aluno",
     guest = cart.role === "visitante";
   return (
-    <section className="mt-10">
-      <h1>Seu carrinho</h1>
+    <section className="cart mt-10">
+      <h1>
+        <T>Seu carrinho</T>
+      </h1>
       {erro && Object.hasOwn(errors, erro) && (
         <p role="alert" className="mt-6 rounded-xl bg-orange-50 p-4">
           {errors[erro]}
         </p>
       )}
       {!student && !guest ? (
-        <p className="mt-6">Entre com uma conta de aluno ativa para comprar.</p>
+        <p className="mt-6">
+          <T>Entre com uma conta de aluno ativa para comprar.</T>
+        </p>
       ) : !cart.items.length && !cart.unavailable.length ? (
-        <p className="mt-6">Seu carrinho está vazio.</p>
+        <p className="mt-6">
+          <T>Seu carrinho está vazio.</T>
+        </p>
       ) : (
         <CartSummary cart={cart} edit>
           {!cart.unavailable.length &&
             (cart.total > 99999999 ? (
-              <p>Reduza o valor do carrinho para continuar.</p>
+              <p>
+                <T>Reduza o valor do carrinho para continuar.</T>
+              </p>
             ) : (
               <Link className="btn" href={student ? "/checkout" : "/entrar"}>
-                {student ? "Revisar compra" : "Entrar para continuar"}
+                <T>{student ? "Continuar para confirmação" : "Entrar para continuar"}</T>
               </Link>
             ))}
           {guest && (
             <Link href="/cadastro" className="more">
-              Criar conta de aluno
+              <T>Criar conta de aluno</T>
             </Link>
           )}
         </CartSummary>
       )}
       <div className="mt-8 flex flex-wrap gap-6">
         <Link className="more" href="/catalogo">
-          Continuar no catálogo
+          <Plus aria-hidden size={18} />
+          <T>Continuar comprando</T>
         </Link>
-        {student && (
-          <Link className="more" href="/area/pedidos">
-            Meus pedidos
-          </Link>
-        )}
       </div>
     </section>
   );
