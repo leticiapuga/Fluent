@@ -1,3 +1,4 @@
+import { T } from "@/components/language";
 import Link from "next/link";
 import { session } from "@/modules/identity/session";
 import { Panel, type Query } from "@/modules/identity/ui";
@@ -45,26 +46,36 @@ export default async function Automations({ searchParams }: { searchParams: Quer
   return (
     <Panel signed title="Central de automações" code={q.aviso}>
       <div className="grid gap-2 rounded-xl bg-teal-50 p-4">
-        <strong>Fila de automações · a cada minuto</strong>
+        <strong>
+          <T>Fila de automações · a cada minuto</T>
+        </strong>
         <p>
-          Pagamento e acesso são confirmados juntos pelo webhook. Reprocessar avisos
-          mantém a vigência original.
+          <T>
+            Pagamento e acesso são confirmados juntos pelo webhook. Reprocessar avisos
+            mantém a vigência original.
+          </T>
         </p>
         <small>
-          Os e-mails ficam em uma caixa de teste interna. Horário de Brasília.
+          <T>Os e-mails ficam em uma caixa de teste interna. Horário de Brasília.</T>
         </small>
       </div>
       <details className="rounded-xl border border-border p-4">
-        <summary className="cursor-pointer font-bold">Mecanismos de execução</summary>
+        <summary className="cursor-pointer font-bold">
+          <T>Mecanismos de execução</T>
+        </summary>
         <p className="my-3 text-sm">
           {enabled
             ? "Teste a conexão antes de mudar o mecanismo."
             : "n8n opcional. Configure N8N_URL e N8N_TOKEN no servidor para habilitar."}{" "}
-          O modo automático usa o nativo somente quando o envio não ocorreu. Alterações
-          valem para novas execuções.
+          <T>
+            O modo automático usa o nativo somente quando o envio não ocorreu. Alterações
+            valem para novas execuções.
+          </T>
         </p>
         <form action={testConnection}>
-          <button disabled={!enabled}>Testar conexão com n8n</button>
+          <button disabled={!enabled}>
+            <T>Testar conexão com n8n</T>
+          </button>
         </form>
         {preferences.map((p) => (
           <form
@@ -76,27 +87,35 @@ export default async function Automations({ searchParams }: { searchParams: Quer
             <label>
               {kinds[p.kind]}
               <select name="mode" defaultValue={p.mode}>
-                <option value="nativo">Nativo</option>
+                <option value="nativo">
+                  <T>Nativo</T>
+                </option>
                 <option disabled={!enabled} value="n8n">
                   n8n
                 </option>
                 <option disabled={!enabled} value="automatico">
-                  Automático com fallback seguro
+                  <T>Automático com fallback seguro</T>
                 </option>
               </select>
             </label>
-            <button>Salvar mecanismo</button>
+            <button>
+              <T>Salvar mecanismo</T>
+            </button>
           </form>
         ))}
       </details>
       <form action={processJobs.bind(null, null)}>
-        <button>Processar lote disponível</button>
+        <button>
+          <T>Processar lote disponível</T>
+        </button>
       </form>
       <form method="get" className="sm:!grid-cols-2">
         <label>
-          Automação
+          <T>Automação</T>
           <select name="tipo" defaultValue={type ?? ""}>
-            <option value="">Todas</option>
+            <option value="">
+              <T>Todas</T>
+            </option>
             {Object.entries(kinds).map(([key, label]) => (
               <option key={key} value={key}>
                 {label}
@@ -105,9 +124,11 @@ export default async function Automations({ searchParams }: { searchParams: Quer
           </select>
         </label>
         <label>
-          Status
+          <T>Status</T>
           <select name="status" defaultValue={status ?? ""}>
-            <option value="">Todos</option>
+            <option value="">
+              <T>Todos</T>
+            </option>
             {Object.entries(states).map(([key, label]) => (
               <option key={key} value={key}>
                 {label}
@@ -115,13 +136,22 @@ export default async function Automations({ searchParams }: { searchParams: Quer
             ))}
           </select>
         </label>
-        <button>Filtrar</button>
+        <button>
+          <T>Filtrar</T>
+        </button>
         <Link href="/area/automacoes" className="self-center">
-          Limpar filtros
+          <T>Limpar filtros</T>
         </Link>
       </form>
-      <h2>Eventos ({count})</h2>
-      {!list.length && <p>Nenhum evento encontrado.</p>}
+      <h2>
+        <T>Eventos (</T>
+        {count})
+      </h2>
+      {!list.length && (
+        <p>
+          <T>Nenhum evento encontrado.</T>
+        </p>
+      )}
       {list.map((e) => (
         <article
           className="grid min-w-0 gap-2 rounded-xl border border-border p-4"
@@ -133,27 +163,35 @@ export default async function Automations({ searchParams }: { searchParams: Quer
             {e.error_code && " · " + e.error_code}
           </p>
           <p className="text-sm">
-            Registro em {dateTime(e.created_at)} · Ciclo {e.cycle + 1} · Tentativas{" "}
-            {e.attempts}
+            <T>Registro em</T> {dateTime(e.created_at)} <T>· Ciclo</T> {e.cycle + 1}{" "}
+            <T>· Tentativas</T> {e.attempts}
           </p>
           {["pendente", "repetir"].includes(e.state) && (
-            <p>Executar a partir de {dateTime(e.due_at)}</p>
+            <p>
+              <T>Executar a partir de</T> {dateTime(e.due_at)}
+            </p>
           )}
           <details>
             <summary className="cursor-pointer font-semibold">
-              Histórico de execução
+              <T>Histórico de execução</T>
             </summary>
-            <p className="my-2 break-all text-sm">Evento {e.id}</p>
+            <p className="my-2 break-all text-sm">
+              <T>Evento</T> {e.id}
+            </p>
             <p className="break-all text-sm">
               {e.ticket_id ? "Chamado " + e.ticket_id : "Pedido " + e.order_id}
             </p>
-            {!e.automation_runs.length && <p>Sem tentativas.</p>}
+            {!e.automation_runs.length && (
+              <p>
+                <T>Sem tentativas.</T>
+              </p>
+            )}
             <ol>
               {e.automation_runs
                 .sort((a, b) => b.id - a.id)
                 .map((r) => (
                   <li className="mt-2 border-t border-border py-2 text-sm" key={r.id}>
-                    {dateTime(r.started_at)} · {r.provider} · Ciclo {r.cycle + 1} ·{" "}
+                    {dateTime(r.started_at)} · {r.provider} <T>· Ciclo</T> {r.cycle + 1} ·{" "}
                     {r.attempt > 0 && "Tentativa " + r.attempt + " · "}
                     {results[r.result]}
                     {r.error_code && " · " + r.error_code}
@@ -163,7 +201,9 @@ export default async function Automations({ searchParams }: { searchParams: Quer
           </details>
           {e.test_mail && (
             <details>
-              <summary className="cursor-pointer font-semibold">Prévia do e-mail</summary>
+              <summary className="cursor-pointer font-semibold">
+                <T>Prévia do e-mail</T>
+              </summary>
               <p className="mt-2 font-bold">{e.test_mail.subject}</p>
               <p className="whitespace-pre-wrap break-all">{e.test_mail.body}</p>
             </details>
@@ -171,17 +211,22 @@ export default async function Automations({ searchParams }: { searchParams: Quer
           {e.state === "indeterminado" && (
             <form action={reconcile.bind(null, e.id)}>
               <p className="break-all">
-                Confira a execução no n8n pela chave fluent:{e.id}. Se houver dúvida,
-                mantenha o evento pendente de conferência.
+                <T>Confira a execução no n8n pela chave fluent:</T>
+                {e.id}
+                <T>. Se houver dúvida, mantenha o evento pendente de conferência.</T>
               </p>
               <label>
-                Resultado verificado
+                <T>Resultado verificado</T>
                 <select required defaultValue="" name="verified">
                   <option value="" disabled>
-                    Selecione o resultado
+                    <T>Selecione o resultado</T>
                   </option>
-                  <option value="ausente">Envio não executado · reagendar</option>
-                  <option value="ignorar">ignorar</option>
+                  <option value="ausente">
+                    <T>Envio não executado · reagendar</T>
+                  </option>
+                  <option value="ignorar">
+                    <T>ignorar</T>
+                  </option>
                   {(e.kind === "distribuir"
                     ? ["distribuir:alta", "distribuir:media", "distribuir:baixa"]
                     : e.kind === "atraso"
@@ -194,21 +239,33 @@ export default async function Automations({ searchParams }: { searchParams: Quer
               </label>
               <label className="!flex">
                 <input type="checkbox" required name="checked" className="!w-4" />
-                Conferi o histórico e a chave no n8n
+                <T>Conferi o histórico e a chave no n8n</T>
               </label>
-              <button>Conciliar evento</button>
+              <button>
+                <T>Conciliar evento</T>
+              </button>
             </form>
           )}
           {e.state === "falhou" && (
             <form action={processJobs.bind(null, e.id)}>
-              <button>Reprocessar evento</button>
+              <button>
+                <T>Reprocessar evento</T>
+              </button>
             </form>
           )}
         </article>
       ))}
       <nav className="flex justify-between">
-        {page > 1 && <Link href={path + (page - 1)}>Anterior</Link>}
-        {page * 15 < (count ?? 0) && <Link href={path + (page + 1)}>Próxima</Link>}
+        {page > 1 && (
+          <Link href={path + (page - 1)}>
+            <T>Anterior</T>
+          </Link>
+        )}
+        {page * 15 < (count ?? 0) && (
+          <Link href={path + (page + 1)}>
+            <T>Próxima</T>
+          </Link>
+        )}
       </nav>
     </Panel>
   );

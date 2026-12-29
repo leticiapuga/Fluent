@@ -69,6 +69,19 @@ test("cadastro, confirmação, isolamento, edição e recuperação", async ({ p
     await page.goto("/area/administrador");
     await expect(page).toHaveURL(/area\/aluno/);
     await page.goto("/perfil");
+    const summary = page.getByRole("complementary", { name: "Resumo da conta" });
+    await expect(summary).toBeVisible();
+    await expect(
+      page.getByRole("main").getByRole("link", { name: "Alterar senha" }),
+    ).toHaveAttribute("href", "/nova-senha");
+    await page.setViewportSize({ width: 320, height: 800 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(320);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const box = await summary.boundingBox();
+    const input = await page.getByLabel("Nome completo").boundingBox();
+    expect(input!.x).toBeGreaterThan(box!.x + box!.width);
     await page.getByLabel("Nome completo").fill("Alice Editada");
     await page.getByText("Salvar alterações").click();
     await expect(page.getByText("Alterações salvas.")).toBeVisible();
@@ -90,7 +103,9 @@ test("cadastro, confirmação, isolamento, edição e recuperação", async ({ p
     await page.getByText("Sair").click();
     await expect(page).toHaveURL(/entrar/);
     await signIn(page, email, changed);
-    await expect(page.getByText("Olá, Alice Editada!")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Olá, Alice Editada!" }),
+    ).toBeVisible();
     const user = (await db.auth.admin.listUsers({ perPage: 1000 })).data.users.find(
       (u) => u.email === email,
     )!;

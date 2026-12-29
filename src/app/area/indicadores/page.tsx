@@ -1,3 +1,4 @@
+import { T } from "@/components/language";
 import Link from "next/link";
 import { Suspense } from "react";
 import Loading from "./loading";
@@ -11,9 +12,13 @@ function Invalid() {
   return (
     <Panel signed title="Indicadores">
       <p role="alert">
-        Filtro inválido ou página indisponível. Confira as datas e o painel selecionado.
+        <T>
+          Filtro inválido ou página indisponível. Confira as datas e o painel selecionado.
+        </T>
       </p>
-      <Link href={path}>Voltar aos últimos 30 dias</Link>
+      <Link href={path}>
+        <T>Usar últimos 30 dias</T>
+      </Link>
     </Panel>
   );
 }
@@ -72,7 +77,7 @@ async function Indicators({ query }: { query: Awaited<Query> }) {
       >
         <input type="hidden" name="area" value={area} />
         <label>
-          Data inicial
+          <T>Data inicial</T>
           <input
             required
             type="date"
@@ -82,23 +87,35 @@ async function Indicators({ query }: { query: Awaited<Query> }) {
           />
         </label>
         <label>
-          Data final
+          <T>Data final</T>
           <input required type="date" name="fim" defaultValue={fim} key={"end" + fim} />
         </label>
-        <button>Aplicar período</button>
+        <button>
+          <T>Aplicar período</T>
+        </button>
       </form>
       <p className="text-sm text-muted">
-        Datas inclusivas no horário de Brasília.{" "}
-        <Link href={path + "?area=" + area}>Últimos 30 dias</Link>
+        <T>Datas inclusivas no horário de Brasília.</T>{" "}
+        <Link href={path + "?area=" + area}>
+          <T>Últimos 30 dias</T>
+        </Link>
       </p>
       <Dashboard data={r} />
       {pages > 1 && (
         <nav aria-label="Páginas" className="flex flex-wrap justify-between gap-2">
-          {pagina > 1 && <Link href={url(area, pagina - 1)}>Anterior</Link>}
+          {pagina > 1 && (
+            <Link href={url(area, pagina - 1)}>
+              <T>Anterior</T>
+            </Link>
+          )}
           <span>
-            Página {pagina} de {pages}
+            <T>Página</T> {pagina} <T>de</T> {pages}
           </span>
-          {pagina < pages && <Link href={url(area, pagina + 1)}>Próxima</Link>}
+          {pagina < pages && (
+            <Link href={url(area, pagina + 1)}>
+              <T>Próxima</T>
+            </Link>
+          )}
         </nav>
       )}
     </Panel>

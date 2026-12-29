@@ -1,7 +1,9 @@
 "use client";
+import { T, useTranslate } from "@/components/language";
 import { useRef, useState } from "react";
 import { passwordRules } from "./domain";
 export function Passwords() {
+  const t = useTranslate();
   const [value, setValue] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [attempted, setAttempted] = useState(false);
@@ -9,14 +11,14 @@ export function Passwords() {
   const matches = !!value && confirmation === value;
   function checkMatch(password: string, repeated: string) {
     repeat.current?.setCustomValidity(
-      password === repeated ? "" : "As senhas não coincidem.",
+      password === repeated ? "" : t("As senhas não coincidem."),
     );
   }
   const valid = passwordRules.every((rule) => rule.test(value));
   return (
     <>
       <label>
-        Senha
+        <T>Senha</T>
         <input
           required
           type="password"
@@ -29,7 +31,7 @@ export function Passwords() {
             setValue(input.value);
             checkMatch(input.value, confirmation);
             input.setCustomValidity(
-              passwordRules.find((rule) => !rule.test(input.value))?.label ?? "",
+              t(passwordRules.find((rule) => !rule.test(input.value))?.label ?? ""),
             );
           }}
           minLength={8}
@@ -44,7 +46,7 @@ export function Passwords() {
             const met = rule.test(value);
             return (
               <li
-                key={rule.label}
+                key={t(rule.label)}
                 className={
                   met ? "text-primary" : attempted ? "text-red-700" : "text-muted"
                 }
@@ -67,7 +69,7 @@ export function Passwords() {
             : ""}
       </span>
       <label>
-        Confirmar senha
+        <T>Confirmar senha</T>
         <input
           required
           type="password"

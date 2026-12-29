@@ -1,3 +1,4 @@
+import { T } from "@/components/language";
 import Link from "next/link";
 import { session } from "@/modules/identity/session";
 import { Panel, type Query } from "@/modules/identity/ui";
@@ -17,7 +18,11 @@ export default async function Inbox({ searchParams }: { searchParams: Query }) {
     .throwOnError();
   return (
     <Panel title="Notificações" signed code={aviso}>
-      {!data.length && <p>Nenhuma notificação por aqui.</p>}
+      {!data.length && (
+        <p>
+          <T>Nenhuma notificação por aqui.</T>
+        </p>
+      )}
       {notification
         .array()
         .parse(data)
@@ -30,21 +35,31 @@ export default async function Inbox({ searchParams }: { searchParams: Query }) {
             }
           >
             <p className="text-sm text-muted">
-              {n.read_at ? "Lida" : "Nova"} · {dateTime(n.created_at)}
+              <T>{n.read_at ? "Lida" : "Nova"}</T> · {dateTime(n.created_at)}
             </p>
             <Link prefetch={false} href={n.path}>
               {n.message}
             </Link>
             {!n.read_at && (
               <form action={markRead.bind(null, n.id)}>
-                <button>Marcar como lida</button>
+                <button>
+                  <T>Marcar como lida</T>
+                </button>
               </form>
             )}
           </article>
         ))}
       <nav className="flex justify-between">
-        {page > 1 && <Link href={"?pagina=" + (page - 1)}>Anterior</Link>}
-        {page * 20 < (count ?? 0) && <Link href={"?pagina=" + (page + 1)}>Próxima</Link>}
+        {page > 1 && (
+          <Link href={"?pagina=" + (page - 1)}>
+            <T>Anterior</T>
+          </Link>
+        )}
+        {page * 20 < (count ?? 0) && (
+          <Link href={"?pagina=" + (page + 1)}>
+            <T>Próxima</T>
+          </Link>
+        )}
       </nav>
     </Panel>
   );

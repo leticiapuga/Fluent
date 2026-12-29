@@ -1,3 +1,4 @@
+import { T } from "@/components/language";
 import Link from "next/link";
 import { session } from "./session";
 import { privileged, profile } from "./domain";
@@ -17,21 +18,27 @@ export async function Accounts({ page }: { page: number }) {
   const users = profile.array().parse(data);
   return (
     <>
-      <h2>Convidar para a equipe</h2>
+      <h2>
+        <T>Convidar para a equipe</T>
+      </h2>
       <form action={invite}>
         <Name />
         <Email />
         <label>
-          Perfil
+          <T>Perfil</T>
           <select name="perfil" required>
             {privileged.options.map((r) => (
               <option key={r}>{r}</option>
             ))}
           </select>
         </label>
-        <button>Enviar convite</button>
+        <button>
+          <T>Enviar convite</T>
+        </button>
       </form>
-      <h2>Contas</h2>
+      <h2>
+        <T>Contas</T>
+      </h2>
       <ul>
         {users.slice(0, 20).map((u) => (
           <li
@@ -52,8 +59,16 @@ export async function Accounts({ page }: { page: number }) {
           </li>
         ))}
       </ul>
-      {current > 1 && <Link href={"?pagina=" + (current - 1)}>Anterior</Link>}
-      {users.length > 20 && <Link href={"?pagina=" + (current + 1)}>Próxima</Link>}
+      {current > 1 && (
+        <Link href={"?pagina=" + (current - 1)}>
+          <T>Anterior</T>
+        </Link>
+      )}
+      {users.length > 20 && (
+        <Link href={"?pagina=" + (current + 1)}>
+          <T>Próxima</T>
+        </Link>
+      )}
     </>
   );
 }

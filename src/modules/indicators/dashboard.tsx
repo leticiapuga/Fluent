@@ -1,3 +1,4 @@
+import { T } from "@/components/language";
 import { categories } from "@/modules/support/domain";
 import { kinds } from "@/modules/automation/domain";
 import { duration, metrics, percent, type Report } from "./domain";
@@ -66,7 +67,7 @@ export function Dashboard({ data }: { data: Report }) {
   if (!data.rows.length)
     return (
       <p role="status" className="rounded-xl bg-teal-50 p-5">
-        Não há dados elegíveis neste período. Experimente outras datas.
+        <T>Não há dados elegíveis neste período. Experimente outras datas.</T>
       </p>
     );
   return (
@@ -96,8 +97,8 @@ export function Dashboard({ data }: { data: Report }) {
       <section className="grid min-w-0 gap-3">
         <h2>{titles[data.section]}</h2>
         <p className="text-sm text-muted">
-          Barras indicam {legends[data.section].toLowerCase()}. O traço (—) indica
-          ausência de base para o cálculo.
+          <T>Barras indicam</T> {legends[data.section].toLowerCase()}
+          <T>. O traço (—) indica ausência de base para o cálculo.</T>
         </p>
         <ul className="grid min-w-0 gap-4">
           {breakdown(data).map((row, i) => (

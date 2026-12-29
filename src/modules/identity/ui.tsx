@@ -1,8 +1,6 @@
-import Link from "next/link";
-import { Brand } from "@/components/ui/brand";
+import { T } from "@/components/language";
 import { HeroArt } from "@/components/ui/hero-art";
 import { Card } from "@/components/ui/card";
-import { logout } from "./actions";
 export type Query = Promise<Record<string, string | string[] | undefined>>;
 const messages: Record<string, string> = {
   conectado: "Os três workflows do n8n responderam com sucesso.",
@@ -38,15 +36,16 @@ const messages: Record<string, string> = {
 export function Notice({ code }: { code: unknown }) {
   return typeof code === "string" && Object.hasOwn(messages, code) ? (
     <p role="status" className="rounded-lg bg-slate-100 p-3 text-sm">
-      {messages[code]}
+      <T>{messages[code]}</T>
     </p>
   ) : null;
 }
 export function Name({ value }: { value?: string }) {
   return (
-    <label>
-      Nome completo
+    <label className="grid gap-2">
+      <T>Nome completo</T>
       <input
+        className="field text-base font-normal"
         required
         name="nome"
         autoComplete="name"
@@ -60,7 +59,7 @@ export function Name({ value }: { value?: string }) {
 export function Email() {
   return (
     <label>
-      E-mail
+      <T>E-mail</T>
       <input required name="email" type="email" maxLength={254} autoComplete="email" />
     </label>
   );
@@ -78,45 +77,39 @@ export function Panel({
   signed?: boolean;
 }) {
   return (
-    <main className={"identity wrap py-8 " + (signed ? "max-w-3xl" : "max-w-6xl")}>
-      <nav className="mb-6 flex flex-wrap items-center gap-4">
-        <div className="mr-auto">
-          <Brand />
-        </div>
-        <Link href="/catalogo">Catálogo</Link>
-        {signed && (
-          <>
-            <Link href="/area">Minha área</Link>
-            <Link href="/perfil">Perfil</Link>
-            <form action={logout}>
-              <button>Sair</button>
-            </form>
-          </>
-        )}
-      </nav>
-      <div
-        className={
-          signed
-            ? ""
-            : "mx-auto grid max-w-lg items-center gap-12 lg:max-w-none lg:grid-cols-2"
-        }
+    <>
+      <main
+        id="conteudo"
+        className={"identity wrap py-8 " + (signed ? "max-w-3xl" : "max-w-6xl")}
       >
-        {!signed && (
-          <div className="hidden lg:block">
-            <p className="mb-6 font-display text-5xl font-extrabold tracking-tight">
-              Outro idioma,
-              <br />
-              <span className="text-primary">novas conversas.</span>
-            </p>
-            <HeroArt />
-          </div>
-        )}
-        <Card className="grid min-w-0 grid-cols-1 gap-5 p-5 sm:p-9">
-          <h1 className="text-3xl">{title}</h1>
-          <Notice code={code} />
-          {children}
-        </Card>
-      </div>
-    </main>
+        <div
+          className={
+            signed
+              ? ""
+              : "mx-auto grid max-w-lg items-center gap-12 lg:max-w-none lg:grid-cols-2"
+          }
+        >
+          {!signed && (
+            <div className="hidden lg:block">
+              <p className="mb-6 font-display text-5xl font-extrabold tracking-tight">
+                <T>Outro idioma,</T>
+                <br />
+                <span className="text-primary">
+                  <T>novas conversas.</T>
+                </span>
+              </p>
+              <HeroArt />
+            </div>
+          )}
+          <Card className="grid min-w-0 grid-cols-1 gap-5 p-5 sm:p-9">
+            <h1 className="text-3xl">
+              <T>{title}</T>
+            </h1>
+            <Notice code={code} />
+            {children}
+          </Card>
+        </div>
+      </main>
+    </>
   );
 }
