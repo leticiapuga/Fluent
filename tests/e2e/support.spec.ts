@@ -7,7 +7,9 @@ async function enter(page: Page, user: { email: string; password: string }) {
   await page.getByLabel("E-mail").fill(user.email);
   await page.getByLabel("Senha", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await page.getByText("Central de atendimento").click();
+  await expect(page).toHaveURL(/\/area\/(aluno|administrador|atendente)$/);
+  await page.getByLabel("Abrir menu").click();
+  await page.getByRole("dialog").getByText("Central de atendimento").click();
   await expect(page).toHaveURL(/area\/atendimento/);
 }
 test("aluno abre, administração distribui, atendente resolve e aluno avalia", async ({
@@ -28,7 +30,15 @@ test("aluno abre, administração distribui, atendente resolve e aluno avalia", 
     await enter(page, student);
     await page.getByText("Abrir chamado").click();
     await page.getByLabel("Assunto").fill(env.prefix);
-    await page.getByLabel("Categoria").selectOption("acesso");
+    const category = page.getByRole("combobox", { name: "Categoria" });
+    await category.click();
+    const field = await category.boundingBox();
+    const list = await page.getByRole("listbox").boundingBox();
+    expect(list!.width).toEqual(field!.width);
+    expect(list!.y).toBeGreaterThanOrEqual(field!.y + field!.height);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(category).toContainText("Acesso aos produtos");
     await page.getByLabel("Descrição").fill("Onde encontro o curso?");
     await page.getByText("Enviar chamado").click();
     await expect(page.getByText("Prioridade alta")).toBeVisible();
@@ -80,7 +90,8 @@ test("aluno abre, administração distribui, atendente resolve e aluno avalia", 
     await enter(page, student);
     await page.goto("/area/automacoes");
     await expect(page).toHaveURL(/area\/aluno/);
-    await page.getByRole("link", { name: "Notificações" }).click();
+    await page.getByLabel("Abrir menu").click();
+    await page.getByRole("dialog").getByRole("link", { name: "Notificações" }).click();
     await page.getByText("Marcar como lida").click();
     await expect(page.getByText(/Lida ·/)).toBeVisible();
     await page.getByText("Chamado resolvido. Como foi o atendimento?").click();

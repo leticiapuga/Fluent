@@ -1,9 +1,9 @@
-import Link from "next/link";
+import { T } from "@/components/language";
 import { z } from "zod";
 import { notFound } from "next/navigation";
 import { Panel, type Query } from "@/modules/identity/ui";
 import { dateTime } from "@/modules/commerce/domain";
-import { viewer, root, team } from "@/modules/support/server";
+import { viewer, team } from "@/modules/support/server";
 import { ticket, event, states } from "@/modules/support/domain";
 import { Summary, Text } from "@/modules/support/ui";
 import { update } from "@/modules/support/actions";
@@ -52,9 +52,10 @@ export default async function Detail({
   const save = update.bind(null, id);
   return (
     <Panel title={t.subject} signed code={(await searchParams).aviso}>
-      <Link href={root}>Voltar aos chamados</Link>
       <Summary t={t} />
-      <p className="text-sm">Abertura em {dateTime(t.opened_at)} · Horário de Brasília</p>
+      <p className="text-sm">
+        <T>Abertura em</T> {dateTime(t.opened_at)} <T>· Horário de Brasília</T>
+      </p>
       {admin && (
         <section className="grid gap-3 rounded-xl bg-background p-4">
           <h2>
@@ -64,10 +65,10 @@ export default async function Detail({
             (eligible.length ? (
               <form action={save}>
                 <label>
-                  Novo responsável
+                  <T>Novo responsável</T>
                   <select name="destination" required defaultValue="">
                     <option value="" disabled>
-                      Selecione um atendente
+                      <T>Selecione um atendente</T>
                     </option>
                     {eligible.map((a) => (
                       <option key={a.id} value={a.id}>
@@ -77,25 +78,29 @@ export default async function Detail({
                   </select>
                 </label>
                 <button name="operation" value="atribuir">
-                  Confirmar atribuição
+                  <T>Confirmar atribuição</T>
                 </button>
               </form>
             ) : (
               <p>
-                Nenhum outro atendente elegível. Confira as categorias e a disponibilidade
-                da equipe.
+                <T>
+                  Nenhum outro atendente elegível. Confira as categorias e a
+                  disponibilidade da equipe.
+                </T>
               </p>
             ))}
           {active && t.agent_id && (
             <form action={save}>
               <button name="operation" value="atribuir">
-                Devolver à fila
+                <T>Devolver à fila</T>
               </button>
             </form>
           )}
         </section>
       )}
-      <h2>Histórico do chamado</h2>
+      <h2>
+        <T>Histórico do chamado</T>
+      </h2>
       <ol className="grid min-w-0 gap-3">
         {history.map((e) => (
           <li
@@ -125,7 +130,7 @@ export default async function Detail({
         <form action={save}>
           <Text label="Mensagem" />
           <button name="operation" value="responder">
-            Enviar resposta
+            <T>Enviar resposta</T>
           </button>
         </form>
       )}
@@ -134,7 +139,7 @@ export default async function Detail({
           <form action={save}>
             {t.status === "andamento" ? (
               <button name="operation" value="aguardando">
-                Aguardar aluno
+                <T>Aguardar aluno</T>
               </button>
             ) : (
               <button name="operation" value="andamento">
@@ -146,7 +151,7 @@ export default async function Detail({
             <form action={save}>
               <Text label="Resolução" />
               <button name="operation" value="resolver">
-                Resolver chamado
+                <T>Resolver chamado</T>
               </button>
             </form>
           )}
@@ -154,19 +159,23 @@ export default async function Detail({
       )}
       {t.rating ? (
         <section className="rounded-xl bg-teal-50 p-4">
-          <h2>Avaliação · {t.rating}/5</h2>
+          <h2>
+            <T>Avaliação ·</T> {t.rating}/5
+          </h2>
           <p className="break-words">{t.feedback}</p>
         </section>
       ) : (
         !active &&
         student && (
           <form action={save}>
-            <h2>Avaliar atendimento</h2>
+            <h2>
+              <T>Avaliar atendimento</T>
+            </h2>
             <label>
-              Nota
+              <T>Nota</T>
               <select name="score" defaultValue="" required>
                 <option value="" disabled>
-                  Selecione de 1 a 5
+                  <T>Selecione de 1 a 5</T>
                 </option>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <option key={n}>{n}</option>
@@ -175,7 +184,7 @@ export default async function Detail({
             </label>
             <Text label="Comentário (opcional)" required={false} />
             <button name="operation" value="avaliar">
-              Enviar avaliação
+              <T>Enviar avaliação</T>
             </button>
           </form>
         )

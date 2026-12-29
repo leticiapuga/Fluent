@@ -1,3 +1,5 @@
+import { T } from "@/components/language";
+import { Clock3 } from "lucide-react";
 import Link from "next/link";
 import { Panel, type Query } from "@/modules/identity/ui";
 import { viewer, root, team } from "@/modules/support/server";
@@ -66,44 +68,70 @@ export default async function Page({ searchParams }: { searchParams: Query }) {
     : 0;
   return (
     <Panel title="Central de atendimento" signed code={q.aviso}>
+      <section className="flex items-center gap-4 rounded-2xl bg-deep p-5 text-white">
+        <Clock3 className="shrink-0 text-lime" aria-hidden />
+        <div>
+          <h2>
+            <T>Horário de atendimento</T>
+          </h2>
+          <p className="mt-1 text-sm">
+            <T>Segunda a sexta, das 08:00 às 18:00 (horário de Brasília).</T>
+          </p>
+        </div>
+      </section>
       {student && <NewTicket />}
       {admin && (
         <>
           <Team agents={agents} />
           <div className="flex flex-wrap gap-5 rounded-xl bg-background p-4">
-            <Link href={root + "?prazo=atrasado"}>Atrasados ({late})</Link>
-            <Link href={root + "?prazo=fila"}>Fila sem responsável</Link>
+            <Link href={root + "?prazo=atrasado"}>
+              <T>Atrasados (</T>
+              {late})
+            </Link>
+            <Link href={root + "?prazo=fila"}>
+              <T>Fila sem responsável</T>
+            </Link>
           </div>
         </>
       )}
       <h2>
-        {student ? "Meus chamados" : admin ? "Todos os chamados" : "Atribuídos a mim"} (
-        {count})
+        <T>
+          {student ? "Meus chamados" : admin ? "Todos os chamados" : "Atribuídos a mim"}
+        </T>{" "}
+        ({count})
       </h2>
       <p className="text-sm text-muted">
-        Horário de Brasília. O prazo corre desde a abertura, inclusive enquanto o
-        atendimento aguarda o aluno.
+        <T>
+          Horário de Brasília. O prazo corre desde a abertura, inclusive enquanto o
+          atendimento aguarda o aluno.
+        </T>
       </p>
       {!student && (
         <form method="get" className="sm:!grid-cols-3">
           <label>
-            Status
+            <T>Status</T>
             <select name="status" defaultValue={state ?? ""}>
-              <option value="">Todos</option>
+              <option value="">
+                <T>Todos</T>
+              </option>
               {options(states)}
             </select>
           </label>
           <label>
-            Prioridade
+            <T>Prioridade</T>
             <select name="prioridade" defaultValue={rank ?? ""}>
-              <option value="">Todas</option>
+              <option value="">
+                <T>Todas</T>
+              </option>
               {options(priorities)}
             </select>
           </label>
           <label>
-            Prazo
+            <T>Prazo</T>
             <select name="prazo" defaultValue={deadline}>
-              <option value="">Todos</option>
+              <option value="">
+                <T>Todos</T>
+              </option>
               {options(
                 admin
                   ? deadlines
@@ -115,17 +143,23 @@ export default async function Page({ searchParams }: { searchParams: Query }) {
               )}
             </select>
           </label>
-          <button>Filtrar</button>
+          <button>
+            <T>Filtrar</T>
+          </button>
           <Link className="self-center" href={root}>
-            Limpar filtros
+            <T>Limpar filtros</T>
           </Link>
         </form>
       )}
-      {!list.length && <p>Nenhum chamado encontrado.</p>}
+      {!list.length && (
+        <p className="rounded-xl border border-dashed border-border p-6 text-center text-muted">
+          <T>Nenhum chamado encontrado.</T>
+        </p>
+      )}
       {list.map((t) => (
         <article
           key={t.id}
-          className="grid min-w-0 gap-3 rounded-xl border border-border p-4"
+          className="grid min-w-0 gap-3 rounded-2xl border border-border p-5 shadow-sm"
         >
           <h3 className="font-bold">
             <Link prefetch={false} href={root + "/" + t.id}>
@@ -142,10 +176,14 @@ export default async function Page({ searchParams }: { searchParams: Query }) {
       ))}
       <nav className="flex justify-between">
         {page > 1 && (
-          <Link href={root + "?" + filters + "&pagina=" + (page - 1)}>Anterior</Link>
+          <Link href={root + "?" + filters + "&pagina=" + (page - 1)}>
+            <T>Anterior</T>
+          </Link>
         )}
         {page * 15 < (count ?? 0) && (
-          <Link href={root + "?" + filters + "&pagina=" + (page + 1)}>Próxima</Link>
+          <Link href={root + "?" + filters + "&pagina=" + (page + 1)}>
+            <T>Próxima</T>
+          </Link>
         )}
       </nav>
     </Panel>
